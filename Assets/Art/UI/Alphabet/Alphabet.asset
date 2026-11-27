@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8616b65275701994a81f398fa5382e96, type: 3}
   m_Name: Alphabet
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.DrawnAlphabet
-  characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/
+  characters: ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.,'?!-()
   glyphs:
   - {fileID: 21300000, guid: 6d89815b24cf60147ac454b1673fe245, type: 3}
   - {fileID: 21300000, guid: 178167832cb7dd74cafd5183019d7cfe, type: 3}
@@ -51,6 +51,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: ecee8a9d7c0963548b34fabcf8a6999b, type: 3}
   - {fileID: 21300000, guid: 5628e6068e1f8e34e9a539620393c47e, type: 3}
   - {fileID: 21300000, guid: 901aad26ca12564479db803052166536, type: 3}
+  - {fileID: 21300000, guid: 364c9b225ce2cb040acc73bbecd2c9b6, type: 3}
+  - {fileID: 21300000, guid: ef9e75c5bcc93954fb7ec24d73fbc2b9, type: 3}
+  - {fileID: 21300000, guid: 7ce236d9794f6dd47b7278b9a33c61e2, type: 3}
+  - {fileID: 21300000, guid: e756cf986d51fa94eb19033768994d37, type: 3}
+  - {fileID: 21300000, guid: a52e511ceb626f44bb8057dc81e11f12, type: 3}
+  - {fileID: 21300000, guid: 38fe031335db6bb4f88fb0bad21a4b4e, type: 3}
+  - {fileID: 21300000, guid: 4df6a8578991e974fb24906307f7ceab, type: 3}
+  - {fileID: 21300000, guid: 22d24deaa4dc6f44f86b59ae14905ed8, type: 3}
   capPixels: 200
   spaceWidth: 0.35
   letterGap: 0.12
+  descenders: ','

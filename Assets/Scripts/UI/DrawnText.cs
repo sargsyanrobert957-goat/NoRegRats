@@ -7,7 +7,7 @@ namespace NoRegRats
     /// <summary>
     /// Writes a short line (a key name) in the hand-drawn capitals of a DrawnAlphabet, as one Image
     /// per letter laid out in this RectTransform. Text is shown in capitals. If it has a character
-    /// the alphabet can't draw (";", "?"), the fallback Text shows it in the plain font instead.
+    /// the alphabet can't draw (";", ":"), the fallback Text shows it in the plain font instead.
     /// Works on screen canvases and world-space ones (the start wall).
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
@@ -97,7 +97,8 @@ namespace NoRegRats
                 letter.color = color;
                 var r = letter.rectTransform;
                 r.sizeDelta = glyph.rect.size * scale;
-                r.anchoredPosition = new Vector2(x, baseline);
+                float drop = alphabet.Descends(upper[i]) ? (glyph.rect.height - alphabet.CapPixels) * scale : 0f;
+                r.anchoredPosition = new Vector2(x, baseline - drop);
                 x += glyph.rect.width * scale;
             }
         }

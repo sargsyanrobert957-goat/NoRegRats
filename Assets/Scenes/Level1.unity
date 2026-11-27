@@ -894,68 +894,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 371}
   m_SizeDelta: {x: 500, y: 68}
   m_Pivot: {x: 0, y: 0.5}
---- !u!1001 &98206122
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1397644784}
-    m_Modifications:
-    - target: {fileID: 345522812134133190, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_Name
-      value: Sign_Subway
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 2.1333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: db6d4378de660e24797e8bf042539e03, type: 3}
---- !u!4 &98206123 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1672953686785915419, guid: db6d4378de660e24797e8bf042539e03, type: 3}
-  m_PrefabInstance: {fileID: 98206122}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &103390045
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3561,6 +3499,132 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6473706729185358969, guid: 3a9dfbe315d73044999b4626d6c92109, type: 3}
   m_PrefabInstance: {fileID: 449692259}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &453683248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 453683249}
+  - component: {fileID: 453683252}
+  - component: {fileID: 453683251}
+  - component: {fileID: 453683250}
+  m_Layer: 0
+  m_Name: Cheese Rant
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &453683249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453683248}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5, y: 5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1397644784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &453683250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453683248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8b8aaab4008ca74b9f655f9d08466e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.ConversationTrigger
+  conversation: {fileID: 453683251}
+--- !u!114 &453683251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453683248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 976640064aede2f4794bcf4e9dc123e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.Conversation
+  id: cheese-rant
+  bubble: {fileID: 2085210963}
+  speakers:
+  - name: JEREMY
+    who: {fileID: 52749965}
+    above: 1.2388848
+    side: -1
+  lines:
+  - speaker: JEREMY
+    text: THAT ARMENIAN KID IS EATING MY CHEESE,
+    shout: 1
+  - speaker: JEREMY
+    text: "oh wait\u2026 they are more into kebabs."
+    shout: 0
+  - speaker: JEREMY
+    text: "THAT RAT IS EATING MY CHEESE. MY\u2026CHEESE\u2026"
+    shout: 1
+  - speaker: JEREMY
+    text: "I\u2019M DONE WITH THIS FILTHY RATS STEALING EVERYTHING. IT\u2019S TIME FOR THEM TO PAY"
+    shout: 1
+  minPageTime: 0.25
+--- !u!61 &453683252
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453683248}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 14}
+  m_EdgeRadius: 0
 --- !u!114 &454811852
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5555,6 +5619,96 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 641333378}
   m_CullTransparentMesh: 1
+--- !u!1 &658008349
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 658008350}
+  - component: {fileID: 658008351}
+  m_Layer: 0
+  m_Name: Rat King Conversation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &658008350
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658008349}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1569649803}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &658008351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658008349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 976640064aede2f4794bcf4e9dc123e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.Conversation
+  id: rat-king
+  bubble: {fileID: 2085210963}
+  speakers:
+  - name: JEREMY
+    who: {fileID: 52749965}
+    above: 1.2388848
+    side: 1
+  - name: RAT KING
+    who: {fileID: 154650952}
+    above: 3.1791182
+    side: -1
+  lines:
+  - speaker: RAT KING
+    text: How many times do I have to tell them, do not let the pizza couriers into my space.
+    shout: 0
+  - speaker: RAT KING
+    text: Uhhhhh whatever. Leave the pizza and go away kid.
+    shout: 0
+  - speaker: RAT KING
+    text: "I hope you weren\u2019t hoping for payment."
+    shout: 0
+  - speaker: JEREMY
+    text: ARE YOU THE ONE STEALING MY CHEESE?
+    shout: 1
+  - speaker: RAT KING
+    text: ...Huh?
+    shout: 0
+  - speaker: JEREMY
+    text: "My\u2026 cheese\u2026?"
+    shout: 0
+  - speaker: RAT KING
+    text: "Cheese\u2026?"
+    shout: 0
+  - speaker: JEREMY
+    text: "Yeah, like a yellow thing with holes in it. You\u2019re a rat dude, isn't that like a delicacy for your kind?"
+    shout: 0
+  - speaker: RAT KING
+    text: "Get out of here before I turn you into one, I don\u2019t have time for this"
+    shout: 0
+  - speaker: JEREMY
+    text: NUH UH, I WILL MAKE YOU PAY FOR THIS
+    shout: 1
+  - speaker: RAT KING
+    text: Bring it on kid
+    shout: 0
+  minPageTime: 0.25
 --- !u!1 &670837276
 GameObject:
   m_ObjectHideFlags: 0
@@ -6479,85 +6633,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9202547130105748410, guid: 08c5d8d4723ca7a4bb32341e9a7aa2f6, type: 3}
   m_PrefabInstance: {fileID: 741309372}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &750284744
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 750284745}
-  - component: {fileID: 750284747}
-  - component: {fileID: 750284746}
-  m_Layer: 0
-  m_Name: Text
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &750284745
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 750284744}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1532617818}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.25}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: -68, y: -28}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &750284746
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 750284744}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.17, g: 0.17, b: 0.2, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 34
-    m_FontStyle: 0
-    m_BestFit: 1
-    m_MinSize: 18
-    m_MaxSize: 34
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: 
---- !u!222 &750284747
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 750284744}
-  m_CullTransparentMesh: 1
 --- !u!1 &795799076
 GameObject:
   m_ObjectHideFlags: 0
@@ -12414,11 +12489,9 @@ Transform:
   m_Children:
   - {fileID: 16076690}
   - {fileID: 875533029}
-  - {fileID: 98206123}
   - {fileID: 449692260}
   - {fileID: 1033597543}
   - {fileID: 596942069}
-  - {fileID: 1619099251}
   - {fileID: 518818365}
   - {fileID: 1865009934}
   - {fileID: 1262491950}
@@ -12450,6 +12523,7 @@ Transform:
   - {fileID: 741309373}
   - {fileID: 979201764}
   - {fileID: 881986018}
+  - {fileID: 453683249}
   m_Father: {fileID: 54180003}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1418502328
@@ -13635,82 +13709,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1434243149761892930, guid: 67b0fbf934cfc20478252b0213d3def9, type: 3}
   m_PrefabInstance: {fileID: 1528292387}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1532617817
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1532617818}
-  - component: {fileID: 1532617820}
-  - component: {fileID: 1532617819}
-  m_Layer: 0
-  m_Name: Bubble
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1532617818
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1532617817}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 750284745}
-  m_Father: {fileID: 2085210962}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 560, y: 262}
-  m_Pivot: {x: 0.47, y: 0.02}
---- !u!114 &1532617819
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1532617817}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 131765b8365bfc94ab64203a3107769c, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &1532617820
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1532617817}
-  m_CullTransparentMesh: 1
 --- !u!1 &1535307209
 GameObject:
   m_ObjectHideFlags: 0
@@ -14337,6 +14335,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1427367685}
+  - {fileID: 658008350}
   m_Father: {fileID: 7337994}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1569649804
@@ -14361,8 +14360,9 @@ MonoBehaviour:
   fightGoal: Defeat the Rat King
   escapeGoal: Escape through the grate!
   returnGoal: Get back to the arena and escape
+  intro: {fileID: 658008351}
+  introDelay: 0.9
   speechBubble: {fileID: 2085210963}
-  fightLine: You're in MY sewer now. Hand over the snacks.
   defeatLine: This... isn't over... I'm calling my cousin the possum...
   lineTime: 3.5
   kingSpeechHeight: 3.3
@@ -14651,104 +14651,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1599393629}
   m_CullTransparentMesh: 1
---- !u!1 &1619099250
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1619099251}
-  - component: {fileID: 1619099253}
-  - component: {fileID: 1619099252}
-  m_Layer: 0
-  m_Name: Joke Sign Line
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1619099251
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619099250}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3, y: 1.5, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1397644784}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1619099252
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619099250}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d26bdfcc9ac76a84181049e458dfa092, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.SpeechTrigger
-  speechBubble: {fileID: 2085210963}
-  speaker: {fileID: 98206123}
-  aboveSpeaker: 2.3
-  line: 'NO RATS ALLOWED.
-
-    (The rats can''t read.)'
-  seconds: 4
---- !u!61 &1619099253
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619099250}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 6, y: 3}
-  m_EdgeRadius: 0
 --- !u!1 &1622382272
 GameObject:
   m_ObjectHideFlags: 0
@@ -19027,8 +18929,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1532617818}
+  m_Children: []
   m_Father: {fileID: 1622761656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -19048,9 +18949,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3d12e18347a8f54cb2ec8368d4b8d7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.SpeechBubble
-  bubble: {fileID: 1532617818}
-  label: {fileID: 750284746}
+  alphabet: {fileID: 11400000, guid: 1575ee4da89052848831eb406669121a, type: 2}
+  calmBody: {fileID: 21300000, guid: adc284e67c998be48b91b06acd2a3529, type: 3}
+  calmTail: {fileID: 21300000, guid: dfb2c4bbe422c944890cc61b6019cf88, type: 3}
+  shoutBody: {fileID: 21300000, guid: c5fc1a78890645549aeaae47c39ea958, type: 3}
+  shoutTail: {fileID: 21300000, guid: d25a2b54210ca00448c071b77ea77e60, type: 3}
+  enterKey: {fileID: 21300000, guid: d98fc31a485676a41b7d00bfb5754f57, type: 3}
+  nameTag: {fileID: 21300000, guid: c05de5b84928bbb4a9efc0f35db49c81, type: 3}
+  fallbackFont: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  ink: {r: 0.06, g: 0.05, b: 0.05, a: 1}
+  artScale: 2
+  capHeight: 30
+  nameCapHeight: 19
+  maxTextWidth: 640
+  lineSpacing: 1.55
+  maxLines: 4
   screenMargin: 20
+  tailAlong: 0.25
+  lettersPerSecond: 45
+  popTime: 0.08
+  popScale: 1.4
+  letterTilt: 3
+  letterJiggle: 1.2
 --- !u!1 &2097471088
 GameObject:
   m_ObjectHideFlags: 0

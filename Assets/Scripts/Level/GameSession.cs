@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NoRegRats
 {
     /// <summary>
     /// What survives a death or reload: lives left, death count, whether the Heart was taken, the last
-    /// checkpoint reached, and the win/lose state and run time.
+    /// checkpoint reached, the conversations already played, and the win/lose state and run time.
     /// </summary>
     public static class GameSession
     {
@@ -22,6 +23,13 @@ namespace NoRegRats
 
         /// <summary>Seconds of play since the run started (game time, so pauses don't count).</summary>
         public static float RunTime => (HasWon ? endTime : Time.time) - startTime;
+
+        static readonly HashSet<string> seenConversations = new HashSet<string>();
+
+        /// <summary>Whether the conversation with this id was played this run (so a death doesn't replay it).</summary>
+        public static bool HasSeen(string conversation) => seenConversations.Contains(conversation ?? "");
+
+        public static void MarkSeen(string conversation) => seenConversations.Add(conversation ?? "");
 
         static float startTime;
         static float endTime;
@@ -58,6 +66,7 @@ namespace NoRegRats
             Deaths = 0;
             HasHeart = false;
             Checkpoint = 0;
+            seenConversations.Clear();
             HasWon = false;
             HasLost = false;
             startTime = Time.time;
