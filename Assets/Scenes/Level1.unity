@@ -3900,6 +3900,7 @@ Transform:
   - {fileID: 598947398}
   - {fileID: 873311684}
   - {fileID: 1293290163}
+  - {fileID: 1628308116}
   m_Father: {fileID: 54180003}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &506901675
@@ -14362,10 +14363,6 @@ MonoBehaviour:
   returnGoal: Get back to the arena and escape
   intro: {fileID: 658008351}
   introDelay: 0.9
-  speechBubble: {fileID: 2085210963}
-  defeatLine: This... isn't over... I'm calling my cousin the possum...
-  lineTime: 3.5
-  kingSpeechHeight: 3.3
 --- !u!61 &1569649805
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -14977,6 +14974,68 @@ MonoBehaviour:
   popTime: 0.3
   shakeTime: 0.45
   fadeTime: 0.25
+--- !u!1001 &1628308115
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 506432686}
+    m_Modifications:
+    - target: {fileID: 3645664869804209898, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_Name
+      value: Turtle
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 116.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -20
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+--- !u!4 &1628308116 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4772861053437814853, guid: c2cd0a2d49a4f3941aeefa8b86291407, type: 3}
+  m_PrefabInstance: {fileID: 1628308115}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1630017894
 GameObject:
   m_ObjectHideFlags: 0
@@ -16906,7 +16965,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1219226341382776919, guid: 7b8dc1418702f0a439daf91bb2b34fff, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 5.5
       objectReference: {fileID: 0}
     - target: {fileID: 1219226341382776919, guid: 7b8dc1418702f0a439daf91bb2b34fff, type: 3}
       propertyPath: m_LocalScale.y
@@ -16914,7 +16973,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1219226341382776919, guid: 7b8dc1418702f0a439daf91bb2b34fff, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 111
+      value: 112.75
       objectReference: {fileID: 0}
     - target: {fileID: 1219226341382776919, guid: 7b8dc1418702f0a439daf91bb2b34fff, type: 3}
       propertyPath: m_LocalPosition.y
