@@ -134,6 +134,9 @@ MonoBehaviour:
   punchOutFrame: {fileID: 21300000, guid: 24e42b301be5571478f258fbce90107b, type: 3}
   punchGuardTime: 0.05
   punchOutTime: 0.1
+  pantAmount: 0.04
+  pantSpeed: 14
+  windedScale: {x: 1.03, y: 0.95}
   hurtFrame: {fileID: 21300000, guid: d7d8042b5be50be43850223d9ab206cc, type: 3}
   hurtTime: 0.35
 --- !u!1 &4010168851994285444
@@ -332,7 +335,8 @@ MonoBehaviour:
   dustColor: {r: 0.42, g: 0.42, b: 0.47, a: 0.9}
   strideLength: 1.5
   hardLandingSpeed: 15
-  hardLandingShake: 0.18
+  landingShake: 0.06
+  landingShakeTime: 0.12
 --- !u!114 &121734702440828792
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -354,3 +358,8 @@ MonoBehaviour:
   hitShake: 0.06
   puffColor: {r: 0.95, g: 0.94, b: 0.9, a: 0.95}
   heroAnimator: {fileID: 6558260859440955381}
+  comboLength: 3
+  comboGap: 0.6
+  recoveryTime: 0.7
+  finisherKnockback: 1.8
+  finisherShake: 0.12

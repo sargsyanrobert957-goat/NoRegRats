@@ -854,9 +854,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.CameraFollow2D
   target: {fileID: 52749965}
   offset: {x: 0, y: 1.5}
-  smoothTime: 0.15
-  lookAhead: 1.5
-  lookAheadTime: 0.5
+  followTime: 0.3
+  deadZoneHalfWidth: 1.5
+  deadZoneUp: 3.8
+  deadZoneDown: 1
+  floorSettleTime: 0.45
   fallLookDown: 2.5
   fallLookSpeed: 8
   bounds:
@@ -866,6 +868,7 @@ MonoBehaviour:
     width: 0
     height: 0
   shakeFrequency: 30
+  shakeScale: 0.35
 --- !u!1 &538874901
 GameObject:
   m_ObjectHideFlags: 0
@@ -3096,6 +3099,7 @@ MonoBehaviour:
   menuTrack: {fileID: 8300000, guid: c4bfc380de6b1c74ea770a0bde20b650, type: 3}
   volume: 0.5
   fadeTime: 0.6
+  stopTime: 0.15
 --- !u!82 &1978117476
 AudioSource:
   m_ObjectHideFlags: 0

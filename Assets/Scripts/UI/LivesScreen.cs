@@ -11,12 +11,24 @@ namespace NoRegRats
     /// The full-screen "hero × 3" shown when a run starts and after each death, with the game frozen
     /// behind it. After a death the old number is struck out and the new one pops in; the last life
     /// is red and shakes. It goes after a couple of seconds, or sooner on any key or click once the
-    /// number is up. Not shown over the title, after Continue, or when the last life is lost (You
-    /// Lost shows instead).
+    /// number is up: the drawn hero flies down onto the playable hero and becomes it, "× 3" flies
+    /// into the lives count under the hearts (which stays there during play), and the grey fades
+    /// slowly. Not shown over the title, after Continue, or when the last life is lost (You Lost
+    /// shows instead).
     /// </summary>
     public class LivesScreen : MonoBehaviour
     {
         [SerializeField] GameObject panel;
+        [Tooltip("The drawn hero on the screen; it flies onto the playable hero.")]
+        [SerializeField] RectTransform hero;
+        [Tooltip("The \"×\" on the screen; it flies into the corner's.")]
+        [SerializeField] RectTransform times;
+
+        [Header("Lives Count Under The Hearts")]
+        [Tooltip("The lives count shown during play (\"× 3\" under the hearts).")]
+        [SerializeField] GameObject cornerCount;
+        [SerializeField] RectTransform cornerTimes;
+        [SerializeField] Image cornerDigit;
         [Tooltip("The lives count.")]
         [SerializeField] Image digit;
         [Tooltip("The count before the death, struck out, in the same place.")]
@@ -39,13 +51,21 @@ namespace NoRegRats
         [SerializeField] float popTime = 0.3f;
         [Tooltip("How long the last-life number shakes.")]
         [SerializeField] float shakeTime = 0.45f;
-        [SerializeField] float fadeTime = 0.25f;
+        [Tooltip("The hero and the count flying to their places.")]
+        [SerializeField] float flyTime = 0.75f;
+        [Tooltip("The grey fading away (from when the flight starts). Longer than flyTime, so it fades slowly.")]
+        [SerializeField] float backgroundFadeTime = 1.4f;
 
         static LivesScreen instance;
         // The count the player last saw, so a death can show it going down.
         static int shownLives;
 
         CanvasGroup group;
+        Image background;
+        Color backgroundColor;
+        Vector3 heroHome, timesHome, digitHome;
+        Coroutine running;
+        SpriteRenderer hiddenPlayer;
         bool skipped;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -55,14 +75,33 @@ namespace NoRegRats
         public static void ShowNewRun()
         {
             if (instance != null)
-                instance.StartCoroutine(instance.Play(0));
+                instance.Begin(0);
         }
 
         void Awake()
         {
             instance = this;
             group = panel.GetComponent<CanvasGroup>();
+            background = panel.GetComponent<Image>();
+            backgroundColor = background.color;
+            if (hero != null)
+                heroHome = hero.localPosition;
+            if (times != null)
+                timesHome = times.localPosition;
+            digitHome = digit.transform.localPosition;
             panel.SetActive(false);
+            ShowCorner(GameSession.Lives);
+        }
+
+        // The lives count under the hearts; hidden when there is no life to show.
+        void ShowCorner(int lives)
+        {
+            if (cornerCount == null)
+                return;
+            cornerCount.SetActive(Number(lives) != null);
+            cornerDigit.sprite = Number(lives);
+            cornerDigit.color = lives == 1 ? lastLifeColor : ink;
+            cornerCount.transform.localScale = Vector3.one;
         }
 
         void OnDestroy()
@@ -79,7 +118,18 @@ namespace NoRegRats
             if (TitleMenu.IsShowing || GameSession.HasLost)
                 yield break;
             int before = shownLives > GameSession.Lives ? shownLives : 0;
-            yield return Play(before);
+            Begin(before);
+        }
+
+        // Only one showing at a time: a new one cuts an old one short, putting back the hero it hid.
+        void Begin(int before)
+        {
+            if (running != null)
+                StopCoroutine(running);
+            if (hiddenPlayer != null)
+                hiddenPlayer.enabled = true;
+            hiddenPlayer = null;
+            running = StartCoroutine(Play(before));
         }
 
         IEnumerator Play(int before)
@@ -88,6 +138,13 @@ namespace NoRegRats
             shownLives = lives;
             panel.SetActive(true);
             group.alpha = 1f;
+            background.color = backgroundColor;
+            background.raycastTarget = true;
+            ResetPiece(hero, heroHome);
+            ResetPiece(times, timesHome);
+            ResetPiece((RectTransform)digit.transform, digitHome);
+            if (cornerCount != null)
+                cornerCount.SetActive(false);
             GamePause.Freeze();
             skipped = false;
             IDisposable listener = null;
@@ -155,14 +212,121 @@ namespace NoRegRats
             for (float t = shown; t < showTime && !skipped; t += Time.unscaledDeltaTime)
                 yield return null;
             listener.Dispose();
+            yield return FlyAway(lives);
+        }
 
-            for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
+        // The drawn hero flies onto the playable one, "× N" into the count under the hearts, and
+        // the grey fades slowly. The game goes on once the hero has landed.
+        IEnumerator FlyAway(int lives)
+        {
+            background.raycastTarget = false;
+            var space = (RectTransform)panel.transform;
+            var digitRect = (RectTransform)digit.transform;
+
+            // The playable hero's drawing, hidden while its double flies onto it.
+            SpriteRenderer player = null;
+            var animator = FindAnyObjectByType<HeroAnimator>();
+            if (animator != null)
+                player = animator.GetComponent<SpriteRenderer>();
+            bool heroFlies = hero != null && player != null && Camera.main != null && player.enabled;
+            Vector3 heroTo = Vector3.zero, heroScaleTo = Vector3.one;
+            if (heroFlies)
             {
-                group.alpha = 1f - t / fadeTime;
+                Bounds bounds = player.bounds;
+                Vector2 bottom = ToPanel(space, new Vector3(bounds.center.x, bounds.min.y, bounds.center.z));
+                Vector2 top = ToPanel(space, new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
+                heroTo = (bottom + top) * 0.5f;
+                float scale = Mathf.Abs(top.y - bottom.y) / Mathf.Max(hero.rect.height, 1f);
+                bool facesLeft = player.transform.lossyScale.x < 0f != player.flipX;
+                heroScaleTo = new Vector3(facesLeft ? -scale : scale, scale, 1f);
+                player.enabled = false;
+                hiddenPlayer = player;
+            }
+
+            bool countFlies = cornerCount != null && times != null && digit.enabled;
+            Vector3 timesTo = Vector3.zero, digitTo = Vector3.zero;
+            float timesScaleTo = 1f, digitScaleTo = 1f;
+            if (countFlies)
+            {
+                Image cornerTimesImage = cornerTimes.GetComponent<Image>();
+                timesTo = space.InverseTransformPoint(cornerTimes.position);
+                digitTo = space.InverseTransformPoint(cornerDigit.rectTransform.position);
+                timesScaleTo = HeightOf(cornerTimes) / Mathf.Max(HeightOf(times), 0.001f);
+                digitScaleTo = HeightOf(cornerDigit.rectTransform) / Mathf.Max(HeightOf(digitRect), 0.001f);
+                if (cornerTimesImage != null)
+                    cornerTimesImage.color = ink;
+            }
+
+            bool landed = false;
+            for (float t = 0f; t < backgroundFadeTime; t += Time.unscaledDeltaTime)
+            {
+                float fade = Mathf.Clamp01(t / backgroundFadeTime);
+                Color c = backgroundColor;
+                // Slow at first, so the grey lingers while the hero is on the way.
+                c.a = backgroundColor.a * (1f - fade * fade);
+                background.color = c;
+
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / flyTime));
+                if (heroFlies && !landed)
+                {
+                    hero.localPosition = Vector3.Lerp(heroHome, heroTo, k);
+                    hero.localScale = Vector3.Lerp(Vector3.one, heroScaleTo, k);
+                }
+                if (countFlies && !landed)
+                {
+                    // A little arc up on the way to the corner.
+                    Vector3 lift = Vector3.up * (Mathf.Sin(k * Mathf.PI) * 60f);
+                    times.localPosition = Vector3.Lerp(timesHome, timesTo, k) + lift;
+                    times.localScale = Vector3.one * Mathf.Lerp(1f, timesScaleTo, k);
+                    digitRect.localPosition = Vector3.Lerp(digitHome, digitTo, k) + lift;
+                    digitRect.localScale = Vector3.one * Mathf.Lerp(1f, digitScaleTo, k);
+                }
+                if (!landed && t >= flyTime)
+                {
+                    landed = true;
+                    Land(player, heroFlies, lives);
+                }
                 yield return null;
             }
+            if (!landed)
+                Land(player, heroFlies, lives);
             panel.SetActive(false);
+            background.color = backgroundColor;
+        }
+
+        // The doubles are swapped for the real thing: the playable hero, the count under the hearts.
+        void Land(SpriteRenderer player, bool heroFlew, int lives)
+        {
+            if (heroFlew)
+            {
+                hero.gameObject.SetActive(false);
+                player.enabled = true;
+            }
+            hiddenPlayer = null;
+            if (times != null)
+                times.gameObject.SetActive(false);
+            digit.enabled = false;
+            ShowCorner(lives);
             GamePause.Unfreeze();
+        }
+
+        static Vector2 ToPanel(RectTransform space, Vector3 world)
+        {
+            Vector2 screen = Camera.main.WorldToScreenPoint(world);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(space, screen, null, out Vector2 local);
+            return local;
+        }
+
+        static float HeightOf(RectTransform rect) => rect.rect.height * rect.lossyScale.y;
+
+        static void ResetPiece(RectTransform piece, Vector3 home)
+        {
+            if (piece == null)
+                return;
+            piece.gameObject.SetActive(true);
+            piece.localPosition = home;
+            piece.localScale = Vector3.one;
+            piece.localRotation = Quaternion.identity;
         }
 
         Sprite Number(int count) => count >= 1 && count <= numbers.Length ? numbers[count - 1] : null;

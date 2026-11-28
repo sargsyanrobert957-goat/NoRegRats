@@ -55,6 +55,8 @@ namespace NoRegRats
         [Tooltip("Should match the top of the pictures so no join shows.")]
         [SerializeField] Color skyColor = Color.white;
 
+        static Sprite skySprite;
+
         SpriteRenderer spriteRenderer;
         Vector3 startPosition;
         Vector3 cameraStart;
@@ -88,7 +90,10 @@ namespace NoRegRats
             if (Resources.Load<Sprite>(SpriteName(0, 0)) == null)
                 return;
 
-            var sky = AddLayer("Sky", Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0f), 4f), 1, null);
+            // Made once and kept: a new one on every reload (each death) was never freed.
+            if (skySprite == null)
+                skySprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0f), 4f);
+            var sky = AddLayer("Sky", skySprite, 1, null);
             sky.color = skyColor;
             sky.transform.position = new Vector3((skyRange.x + skyRange.y) * 0.5f, skylineBottom, 0f);
             sky.transform.localScale = new Vector3(skyRange.y - skyRange.x, skyHeight, 1f);
