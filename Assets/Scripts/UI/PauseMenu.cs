@@ -35,7 +35,29 @@ namespace NoRegRats
                     if (!paused && !GamePause.IsFrozen)
                         Pause();
                 });
+            LinkToControls();
         }
+
+        // Keyboard / gamepad: up and down through Continue, Restart, Quit; right into the controls
+        // window beside them, and left from its first column back to Continue.
+        void LinkToControls()
+        {
+            var controls = panel.GetComponentInChildren<ControlsSheet>(true);
+            Selectable intoControls = controls != null ? controls.FirstKey : null;
+            continueButton.navigation = Vertical(null, restartButton, intoControls);
+            restartButton.navigation = Vertical(continueButton, quitButton, intoControls);
+            quitButton.navigation = Vertical(restartButton, null, intoControls);
+            if (controls != null)
+                controls.SetNeighbours(continueButton, null);
+        }
+
+        static Navigation Vertical(Selectable up, Selectable down, Selectable right) => new Navigation
+        {
+            mode = Navigation.Mode.Explicit,
+            selectOnUp = up,
+            selectOnDown = down,
+            selectOnRight = right,
+        };
 
         void Update()
         {

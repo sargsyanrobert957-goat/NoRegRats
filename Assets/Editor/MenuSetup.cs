@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -35,25 +36,30 @@ namespace NoRegRats
         const float PauseWindowScale = 0.55f;
         const float PauseWindowGap = 40f;
 
-        // The controls window, in pixels on the window drawing: one row per control, its key box(es)
-        // ending at KeyRight, then the drawn arrow and word (cut from the artist's controls sheet,
-        // Controls.png, at WordScale of its size). Reset sits under the rows.
-        static readonly (KeyBindings.Control[] keys, string word)[] ControlRows =
+        // The controls window, in pixels on the window drawing: one row per control, its two key
+        // boxes (first key, then second) ending at KeyRight, then the drawn arrow and word (cut from
+        // the artist's controls sheet, Controls.png, at WordScale of its size). Run left and right
+        // each get a row, told apart by a small arrow after "Run" (direction -1 / 1). Reset sits
+        // under the rows.
+        static readonly (KeyBindings.Control control, string word, int direction)[] ControlRows =
         {
-            (new[] { KeyBindings.Control.RunLeft, KeyBindings.Control.RunRight }, "Run"),
-            (new[] { KeyBindings.Control.Jump }, "Jump"),
-            (new[] { KeyBindings.Control.Crouch }, "Crouch"),
-            (new[] { KeyBindings.Control.Punch }, "Punch"),
-            (new[] { KeyBindings.Control.Pause }, "Pause"),
+            (KeyBindings.Control.RunLeft, "Run", -1),
+            (KeyBindings.Control.RunRight, "Run", 1),
+            (KeyBindings.Control.Jump, "Jump", 0),
+            (KeyBindings.Control.Crouch, "Crouch", 0),
+            (KeyBindings.Control.Punch, "Punch", 0),
+            (KeyBindings.Control.Pause, "Pause", 0),
         };
-        const float RowTop = 185f;
-        const float RowStep = 205f;
-        const float KeyRight = 720f;
-        const float KeyHeight = 170f;
-        const float KeyGap = 30f;
-        const float ArrowLeft = 760f;
-        const float WordGap = 40f;
-        const float WordScale = 0.62f;
+        const float RowTop = 170f;
+        const float RowStep = 158f;
+        const float KeyRight = 960f;
+        const float KeyHeight = 130f;
+        const float KeyGap = 24f;
+        const float ArrowLeft = 1000f;
+        const float WordGap = 30f;
+        const float WordScale = 0.5f;
+        const float DirectionScale = 0.36f;
+        const float DirectionGap = 22f;
         const float PromptY = 1115f;
         const float ResetY = 1278f;
         const float SmallButtonScale = 0.42f;
@@ -241,7 +247,31 @@ namespace NoRegRats
                 Object.DestroyImmediate(oldPicture.gameObject);
                 ControlsRows((RectTransform)window, PauseWindowScale);
             }
+            AddSecondKeys(hud);
             UseDrawnKeyNames(hud);
+        }
+
+        /// <summary>
+        /// Controls windows built before controls had two keys (one row for Run with A and D) are
+        /// rebuilt with a row per control and two key boxes each. Windows that already have second
+        /// keys are left alone.
+        /// </summary>
+        static void AddSecondKeys(Transform hud)
+        {
+            if (hud.GetComponentsInChildren<KeyButton>(true).Any(key => key.Slot > 0))
+                return;
+            RebuildRows(hud.Find("Title Menu/Controls Screen/Window"), WindowScale);
+            RebuildRows(hud.Find("Pause Menu/Controls"), PauseWindowScale);
+        }
+
+        static void RebuildRows(Transform window, float s)
+        {
+            if (window == null)
+                return;
+            Transform old = window.Find("Keys");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            ControlsRows((RectTransform)window, s);
         }
 
         /// <summary>
@@ -323,12 +353,13 @@ namespace NoRegRats
 
             for (int row = 0; row < ControlRows.Length; row++)
             {
-                (KeyBindings.Control[] keys, string word) = ControlRows[row];
+                (KeyBindings.Control control, string word, int direction) = ControlRows[row];
                 float y = top + row * RowStep;
+                // The second key's box ends at KeyRight; the first key's sits to its left.
                 RectTransform rightBox = null;
-                for (int i = keys.Length - 1; i >= 0; i--)
+                for (int slot = KeyBindings.SlotCount - 1; slot >= 0; slot--)
                 {
-                    RectTransform box = KeyBox(sheet, keys[i], keyArt, new Vector2(KeyRight, y), s, referencePixelsPerUnit, alphabet);
+                    RectTransform box = KeyBox(sheet, control, slot, keyArt, new Vector2(KeyRight, y), s, referencePixelsPerUnit, alphabet);
                     if (rightBox != null)
                     {
                         var serialized = new SerializedObject(box.GetComponent<KeyButton>());
@@ -342,8 +373,16 @@ namespace NoRegRats
                 AtCentre("Arrow", sheet, arrowArt, new Vector2(ArrowLeft + arrowSize.x * 0.5f, y), WordScale, s);
                 Sprite wordArt = Art("Controls/" + word);
                 Vector2 wordSize = wordArt.rect.size * WordScale;
+                float wordLeft = ArrowLeft + arrowSize.x + WordGap;
                 // A little high, as the words' tails (J, P) hang below the line.
-                AtCentre(word, sheet, wordArt, new Vector2(ArrowLeft + arrowSize.x + WordGap + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                AtCentre(word, sheet, wordArt, new Vector2(wordLeft + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                if (direction != 0)
+                {
+                    // The same arrow, smaller, pointing the way this row runs (mirrored for left).
+                    Vector2 small = arrowArt.rect.size * DirectionScale;
+                    Image arrow = AtCentre("Direction", sheet, arrowArt, new Vector2(wordLeft + wordSize.x + DirectionGap + small.x * 0.5f, y), DirectionScale, s);
+                    arrow.rectTransform.localScale = new Vector3(direction, 1f, 1f);
+                }
             }
 
             Text prompt = Label("Prompt", sheet, "", Mathf.RoundToInt(46f * s), Ink, TextAnchor.MiddleCenter);
@@ -358,12 +397,12 @@ namespace NoRegRats
             return sheet;
         }
 
-        // A key box: the drawn START frame stretched to fit the key's name (in the drawn capitals),
-        // right edge at rightMiddle.
-        static RectTransform KeyBox(RectTransform sheet, KeyBindings.Control control, Sprite art, Vector2 rightMiddle, float s, float referencePixelsPerUnit, DrawnAlphabet alphabet)
+        // A key box for one of a control's keys (slot): the drawn START frame stretched to fit the
+        // key's name (in the drawn capitals), right edge at rightMiddle.
+        static RectTransform KeyBox(RectTransform sheet, KeyBindings.Control control, int slot, Sprite art, Vector2 rightMiddle, float s, float referencePixelsPerUnit, DrawnAlphabet alphabet)
         {
             float height = KeyHeight * s;
-            RectTransform box = Rect(control.ToString(), sheet, new Vector2(0f, 1f), new Vector2(rightMiddle.x * s, -rightMiddle.y * s), new Vector2(height * 1.25f, height), new Vector2(1f, 0.5f));
+            RectTransform box = Rect($"{control} {slot + 1}", sheet, new Vector2(0f, 1f), new Vector2(rightMiddle.x * s, -rightMiddle.y * s), new Vector2(height * 1.25f, height), new Vector2(1f, 0.5f));
             Image image = Picture(box, art);
             image.preserveAspect = false;
             image.type = Image.Type.Sliced;
@@ -383,6 +422,7 @@ namespace NoRegRats
             var key = box.gameObject.AddComponent<KeyButton>();
             var serialized = new SerializedObject(key);
             serialized.FindProperty("control").intValue = (int)control;
+            serialized.FindProperty("slot").intValue = slot;
             serialized.FindProperty("label").objectReferenceValue = label;
             serialized.FindProperty("drawnLabel").objectReferenceValue = AddDrawnLabel(label, alphabet, height);
             serialized.FindProperty("minWidth").floatValue = height * 1.25f;

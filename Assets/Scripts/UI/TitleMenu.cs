@@ -28,6 +28,7 @@ namespace NoRegRats
 
         bool runInProgress;
         InputAction pauseAction;
+        ControlsSheet controlsSheet;
 
         /// <summary>The title is up (on launch, or after Quit).</summary>
         public static bool IsShowing => instance != null && instance.panel.activeSelf;
@@ -66,7 +67,13 @@ namespace NoRegRats
                 gameObject.AddComponent<GraphicRaycaster>();
             pauseAction = InputSystem.actions.FindAction("UI/Pause", throwIfNotFound: true);
             if (controlsPanel != null)
+            {
                 controlsPanel.SetActive(false);
+                // Navigation stays inside the Controls screen: down from its last button is Return.
+                controlsSheet = controlsPanel.GetComponentInChildren<ControlsSheet>(true);
+                if (controlsSheet != null)
+                    controlsSheet.SetNeighbours(null, returnButton);
+            }
         }
 
         void OnDestroy()
@@ -99,11 +106,31 @@ namespace NoRegRats
         {
             runInProgress = canContinue;
             continueButton.interactable = canContinue;
+            LinkButtons();
             panel.SetActive(true);
             Music.PlayMenu();
             GamePause.Freeze();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(canContinue ? continueButton.gameObject : startButton.gameObject);
+        }
+
+        // Up / down through Start, Continue, Controls, Exit in that order, skipping a greyed-out
+        // Continue. Explicit, because the buttons zig-zag across the screen and Unity's automatic
+        // navigation, which takes the closest button, went back and forth between Continue and
+        // Exit and never reached Start or Controls.
+        void LinkButtons()
+        {
+            var order = new System.Collections.Generic.List<Button>();
+            foreach (Button button in new[] { startButton, continueButton, controlsButton, exitButton })
+                if (button != null && button.interactable)
+                    order.Add(button);
+            for (int i = 0; i < order.Count; i++)
+                order[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? order[i - 1] : null,
+                    selectOnDown = i < order.Count - 1 ? order[i + 1] : null,
+                };
         }
 
         void Update()
@@ -116,7 +143,7 @@ namespace NoRegRats
         {
             controlsPanel.SetActive(true);
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(returnButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(controlsSheet != null ? controlsSheet.FirstKey.gameObject : returnButton.gameObject);
         }
 
         void CloseControls()

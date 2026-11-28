@@ -6,9 +6,10 @@ namespace NoRegRats
 {
     /// <summary>
     /// The controls painted on the brick wall at the start of the street: each row's keys are the
-    /// player's current keys (A / D, Space, S, K, Esc by default), written in the hand-drawn capitals
-    /// and repainted when a key is changed. The action words and arrows are the artist's drawings,
-    /// placed by StartWallSetup.
+    /// player's current first keys (A / D, Space, S, K, Esc by default; the second keys are only on
+    /// the controls screen, to keep the wall short), written in the hand-drawn capitals and repainted
+    /// when a key is changed. The action words and arrows are the artist's drawings, placed by
+    /// StartWallSetup.
     /// </summary>
     public class ControlsWall : MonoBehaviour
     {
@@ -34,7 +35,7 @@ namespace NoRegRats
         {
             foreach (Row row in rows)
                 if (row.keys != null && row.controls != null)
-                    row.keys.SetText(string.Join(" / ", row.controls.Select(KeyBindings.KeyName)));
+                    row.keys.SetText(string.Join(" / ", row.controls.Select(control => KeyBindings.KeyName(control, 0))));
         }
     }
 }
