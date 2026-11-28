@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -35,33 +36,42 @@ namespace NoRegRats
         const float PauseWindowScale = 0.55f;
         const float PauseWindowGap = 40f;
 
-        // The controls window, in pixels on the window drawing: one row per control, its key box(es)
-        // ending at KeyRight, then the drawn arrow and word (cut from the artist's controls sheet,
-        // Controls.png, at WordScale of its size). Reset sits under the rows.
-        static readonly (KeyBindings.Control[] keys, string word)[] ControlRows =
+        // The controls window, in pixels on the window drawing: one row per control, read like a
+        // settings list: the drawn word on the left from WordLeft (cut from the artist's controls
+        // sheet, Controls.png, at WordScale of its size), then the control's two key boxes (first
+        // key, then second) ending at KeyRight. Run left and right each get a row, "Run" followed by
+        // LEFT / RIGHT in the drawn capitals. Reset sits under the rows.
+        static readonly (KeyBindings.Control control, string word, string detail)[] ControlRows =
         {
-            (new[] { KeyBindings.Control.RunLeft, KeyBindings.Control.RunRight }, "Run"),
-            (new[] { KeyBindings.Control.Jump }, "Jump"),
-            (new[] { KeyBindings.Control.Crouch }, "Crouch"),
-            (new[] { KeyBindings.Control.Punch }, "Punch"),
-            (new[] { KeyBindings.Control.Pause }, "Pause"),
+            (KeyBindings.Control.RunLeft, "Run", "Left"),
+            (KeyBindings.Control.RunRight, "Run", "Right"),
+            (KeyBindings.Control.Jump, "Jump", null),
+            (KeyBindings.Control.Crouch, "Crouch", null),
+            (KeyBindings.Control.Punch, "Punch", null),
+            (KeyBindings.Control.Pause, "Pause", null),
         };
-        const float RowTop = 185f;
-        const float RowStep = 205f;
-        const float KeyRight = 720f;
-        const float KeyHeight = 170f;
-        const float KeyGap = 30f;
-        const float ArrowLeft = 760f;
-        const float WordGap = 40f;
-        const float WordScale = 0.62f;
+        const float RowTop = 170f;
+        const float RowStep = 158f;
+        const float WordLeft = 190f;
+        const float KeyRight = 1430f;
+        const float KeyHeight = 130f;
+        const float KeyGap = 24f;
+        const float WordScale = 0.5f;
+        const float DetailCapHeight = 50f;
+        const float DetailGap = 26f;
         const float PromptY = 1115f;
         const float ResetY = 1278f;
         const float SmallButtonScale = 0.42f;
         // Key.png's frame, kept unstretched when a key box widens (left, bottom, right, top).
         static readonly Vector4 KeyFrame = new Vector4(120f, 97f, 116f, 140f);
 
-        // The hearts in the corner, times their first size.
+        // The hearts in the corner, times their first size (their top is HeartsTop below the
+        // canvas top, set by HudSetup), and the lives count under them (canvas units).
         const float HeartsScale = 1.6f;
+        const float HeartsTop = 30f;
+        const float LivesCountLeft = 48f;
+        const float LivesCountTop = 168f;
+        const float LivesCountHeight = 66f;
         // The lives screen, in canvas units (1080 high).
         const float LivesHeroHeight = 520f;
         const float LivesNumberHeight = 330f;
@@ -88,6 +98,7 @@ namespace NoRegRats
             }
             HeartsOnly(hud);
             BuildLivesScreen(hud);
+            AddLivesCount(hud);
             BuildPauseButton(hud);
             RemoveControlsHint(hud);
             BuildKeyControls(hud);
@@ -111,9 +122,9 @@ namespace NoRegRats
         }
 
         /// <summary>
-        /// Hearts only in the top-left corner, HeartsScale times their old size: the old "Lives: 3"
-        /// label is removed (the lives screen shows the count), and the "+1 heart!" popup sits
-        /// right under the bigger hearts at about its old text size.
+        /// The top-left corner: the hearts, HeartsScale times their old size, with the lives count
+        /// (AddLivesCount) under them; the old "Lives: 3" label is removed, and the "+1 heart!"
+        /// popup sits under the lives count at about its old text size.
         /// </summary>
         internal static void HeartsOnly(Transform hud)
         {
@@ -125,7 +136,8 @@ namespace NoRegRats
             var popup = (RectTransform)hearts.Find("Bonus Popup");
             if (popup != null)
             {
-                popup.anchoredPosition = new Vector2(0f, -85f);
+                // Its top at LivesCountTop + LivesCountHeight + 15 below the canvas top, under the count.
+                popup.anchoredPosition = new Vector2(0f, -(LivesCountTop + LivesCountHeight + 15f - HeartsTop) / HeartsScale);
                 popup.localScale = Vector3.one * (1.2f / HeartsScale);
             }
         }
@@ -186,6 +198,64 @@ namespace NoRegRats
             panel.transform.SetSiblingIndex(title != null ? title.GetSiblingIndex() : hud.childCount - 1);
         }
 
+        /// <summary>
+        /// The lives count under the hearts ("× 3", the lives screen's drawings made small), which
+        /// the lives screen's "× 3" flies into, and the lives screen's links to it and to its own
+        /// hero and "×". Only added if it isn't there yet.
+        /// </summary>
+        internal static void AddLivesCount(Transform hud)
+        {
+            Transform existing = hud.Find("Lives Count");
+            if (existing != null)
+            {
+                PaperEdge(existing);
+                return;
+            }
+            Sprite timesArt = Art("Lives/Times");
+            Sprite[] numbers = { Art("Lives/One"), Art("Lives/Two"), Art("Lives/Three") };
+            // The lives screen's proportions, LivesCountHeight high instead of LivesNumberHeight.
+            float k = LivesCountHeight / LivesNumberHeight;
+            Vector2 times = timesArt.rect.size * LivesTimesScale * k;
+            float number = 0f;
+            foreach (Sprite n in numbers)
+                number = Mathf.Max(number, n.rect.width);
+            Vector2 numberBox = new Vector2(number * LivesNumberHeight / numbers[2].rect.height * k, LivesCountHeight);
+            float gap = 50f * k;
+
+            RectTransform count = Rect("Lives Count", hud, new Vector2(0f, 1f), new Vector2(LivesCountLeft, -LivesCountTop), new Vector2(times.x + gap + numberBox.x, LivesCountHeight), new Vector2(0f, 1f));
+            Image timesImage = Picture(Rect("Times", count, new Vector2(0f, 0.5f), new Vector2(times.x * 0.5f, -20f * k), times, new Vector2(0.5f, 0.5f)), timesArt);
+            timesImage.color = Ink;
+            timesImage.raycastTarget = false;
+            Image digit = Picture(Rect("Number", count, new Vector2(0f, 0.5f), new Vector2(times.x + gap + numberBox.x * 0.5f, 0f), numberBox, new Vector2(0.5f, 0.5f)), numbers[2]);
+            digit.color = Ink;
+            digit.raycastTarget = false;
+            // With the HUD, under the menus and the lives screen.
+            count.SetSiblingIndex(hud.Find("Hearts").GetSiblingIndex() + 1);
+            PaperEdge(count);
+
+            var screen = Get<LivesScreen>(hud);
+            Transform panel = hud.Find("Lives Screen");
+            SetObject(screen, "hero", panel.Find("Hero"));
+            SetObject(screen, "times", panel.Find("Times"));
+            SetObject(screen, "cornerCount", count.gameObject);
+            SetObject(screen, "cornerTimes", timesImage.rectTransform);
+            SetObject(screen, "cornerDigit", digit);
+        }
+
+        // A pale paper-coloured edge round the lives count's ink, so it reads over the dark rock and
+        // the level's dark edges as well as over the sky.
+        static void PaperEdge(Transform count)
+        {
+            foreach (Image image in count.GetComponentsInChildren<Image>(true))
+            {
+                if (image.TryGetComponent(out Outline _))
+                    continue;
+                var edge = image.gameObject.AddComponent<Outline>();
+                edge.effectColor = new Color(0.96f, 0.95f, 0.9f, 0.9f);
+                edge.effectDistance = new Vector2(3f, -3f);
+            }
+        }
+
         /// <summary>A drawn pause button in the top-right corner, opening the pause menu during play.</summary>
         internal static void BuildPauseButton(Transform hud)
         {
@@ -241,7 +311,35 @@ namespace NoRegRats
                 Object.DestroyImmediate(oldPicture.gameObject);
                 ControlsRows((RectTransform)window, PauseWindowScale);
             }
+            AddSecondKeys(hud);
             UseDrawnKeyNames(hud);
+        }
+
+        /// <summary>
+        /// Controls windows in an older layout are rebuilt as they are now (word on the left, then
+        /// two key boxes): those built before controls had two keys (one row for Run with A and D),
+        /// and those with the drawn arrow between the keys and the word. Windows already in the
+        /// current layout are left alone.
+        /// </summary>
+        static void AddSecondKeys(Transform hud)
+        {
+            bool oneKey = !hud.GetComponentsInChildren<KeyButton>(true).Any(key => key.Slot > 0);
+            foreach ((string path, float scale) in new[] { ("Title Menu/Controls Screen/Window", WindowScale), ("Pause Menu/Controls", PauseWindowScale) })
+            {
+                Transform window = hud.Find(path);
+                if (window != null && (oneKey || window.Find("Keys/Arrow") != null))
+                    RebuildRows(window, scale);
+            }
+        }
+
+        static void RebuildRows(Transform window, float s)
+        {
+            if (window == null)
+                return;
+            Transform old = window.Find("Keys");
+            if (old != null)
+                Object.DestroyImmediate(old.gameObject);
+            ControlsRows((RectTransform)window, s);
         }
 
         /// <summary>
@@ -309,26 +407,26 @@ namespace NoRegRats
         }
 
         /// <summary>
-        /// The rows of the controls window, at scale s of the window drawing: key boxes (buttons that
-        /// wait for a new key), arrow and word, with the "press a key" line and Reset under them.
+        /// The rows of the controls window, at scale s of the window drawing: the word, then the key
+        /// boxes (buttons that wait for a new key), with the "press a key" line and Reset under them.
         /// </summary>
         static RectTransform ControlsRows(RectTransform window, float s)
         {
             RectTransform sheet = Rect("Keys", window, new Vector2(0.5f, 0.5f), Vector2.zero, Window * s, new Vector2(0.5f, 0.5f));
             Sprite keyArt = KeyArt();
-            Sprite arrowArt = Art("Controls/Arrow");
             DrawnAlphabet alphabet = AlphabetSetup.Get();
             float referencePixelsPerUnit = window.GetComponentInParent<CanvasScaler>().referencePixelsPerUnit;
             float top = RowTop;
 
             for (int row = 0; row < ControlRows.Length; row++)
             {
-                (KeyBindings.Control[] keys, string word) = ControlRows[row];
+                (KeyBindings.Control control, string word, string detail) = ControlRows[row];
                 float y = top + row * RowStep;
+                // The second key's box ends at KeyRight; the first key's sits to its left.
                 RectTransform rightBox = null;
-                for (int i = keys.Length - 1; i >= 0; i--)
+                for (int slot = KeyBindings.SlotCount - 1; slot >= 0; slot--)
                 {
-                    RectTransform box = KeyBox(sheet, keys[i], keyArt, new Vector2(KeyRight, y), s, referencePixelsPerUnit, alphabet);
+                    RectTransform box = KeyBox(sheet, control, slot, keyArt, new Vector2(KeyRight, y), s, referencePixelsPerUnit, alphabet);
                     if (rightBox != null)
                     {
                         var serialized = new SerializedObject(box.GetComponent<KeyButton>());
@@ -338,12 +436,23 @@ namespace NoRegRats
                     }
                     rightBox = box;
                 }
-                Vector2 arrowSize = arrowArt.rect.size * WordScale;
-                AtCentre("Arrow", sheet, arrowArt, new Vector2(ArrowLeft + arrowSize.x * 0.5f, y), WordScale, s);
                 Sprite wordArt = Art("Controls/" + word);
                 Vector2 wordSize = wordArt.rect.size * WordScale;
                 // A little high, as the words' tails (J, P) hang below the line.
-                AtCentre(word, sheet, wordArt, new Vector2(ArrowLeft + arrowSize.x + WordGap + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                AtCentre(word, sheet, wordArt, new Vector2(WordLeft + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                if (detail != null)
+                {
+                    // "Left" / "Right" after "Run", in the drawn capitals, written once here.
+                    RectTransform line = Rect("Direction", sheet, new Vector2(0f, 1f), new Vector2((WordLeft + wordSize.x + DetailGap) * s, -y * s), new Vector2(400f * s, DetailCapHeight * 2f * s), new Vector2(0f, 0.5f));
+                    var drawn = line.gameObject.AddComponent<DrawnText>();
+                    var so = new SerializedObject(drawn);
+                    so.FindProperty("alphabet").objectReferenceValue = alphabet;
+                    so.FindProperty("capHeight").floatValue = DetailCapHeight * s;
+                    so.FindProperty("color").colorValue = Ink;
+                    so.FindProperty("alignment").enumValueIndex = (int)DrawnText.Align.Left;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    drawn.SetText(detail);
+                }
             }
 
             Text prompt = Label("Prompt", sheet, "", Mathf.RoundToInt(46f * s), Ink, TextAnchor.MiddleCenter);
@@ -358,12 +467,12 @@ namespace NoRegRats
             return sheet;
         }
 
-        // A key box: the drawn START frame stretched to fit the key's name (in the drawn capitals),
-        // right edge at rightMiddle.
-        static RectTransform KeyBox(RectTransform sheet, KeyBindings.Control control, Sprite art, Vector2 rightMiddle, float s, float referencePixelsPerUnit, DrawnAlphabet alphabet)
+        // A key box for one of a control's keys (slot): the drawn START frame stretched to fit the
+        // key's name (in the drawn capitals), right edge at rightMiddle.
+        static RectTransform KeyBox(RectTransform sheet, KeyBindings.Control control, int slot, Sprite art, Vector2 rightMiddle, float s, float referencePixelsPerUnit, DrawnAlphabet alphabet)
         {
             float height = KeyHeight * s;
-            RectTransform box = Rect(control.ToString(), sheet, new Vector2(0f, 1f), new Vector2(rightMiddle.x * s, -rightMiddle.y * s), new Vector2(height * 1.25f, height), new Vector2(1f, 0.5f));
+            RectTransform box = Rect($"{control} {slot + 1}", sheet, new Vector2(0f, 1f), new Vector2(rightMiddle.x * s, -rightMiddle.y * s), new Vector2(height * 1.25f, height), new Vector2(1f, 0.5f));
             Image image = Picture(box, art);
             image.preserveAspect = false;
             image.type = Image.Type.Sliced;
@@ -383,6 +492,7 @@ namespace NoRegRats
             var key = box.gameObject.AddComponent<KeyButton>();
             var serialized = new SerializedObject(key);
             serialized.FindProperty("control").intValue = (int)control;
+            serialized.FindProperty("slot").intValue = slot;
             serialized.FindProperty("label").objectReferenceValue = label;
             serialized.FindProperty("drawnLabel").objectReferenceValue = AddDrawnLabel(label, alphabet, height);
             serialized.FindProperty("minWidth").floatValue = height * 1.25f;
@@ -635,16 +745,28 @@ namespace NoRegRats
         {
             string path = ArtFolder + name + ".png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.maxTextureSize = 2048;
-            importer.mipmapEnabled = false;
-            importer.alphaIsTransparency = true;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            settings.spriteAlignment = (int)SpriteAlignment.Center;
-            importer.SetTextureSettings(settings);
-            importer.SaveAndReimport();
+            // Reimported only when a setting is off: reimporting every drawing on every run made
+            // the tool slow and rewrote the .meta files for nothing.
+            bool ready = importer.textureType == TextureImporterType.Sprite
+                && importer.spriteImportMode == SpriteImportMode.Single
+                && importer.maxTextureSize == 2048
+                && !importer.mipmapEnabled
+                && importer.alphaIsTransparency
+                && settings.spriteAlignment == (int)SpriteAlignment.Center;
+            if (!ready)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.maxTextureSize = 2048;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.ReadTextureSettings(settings);
+                settings.spriteAlignment = (int)SpriteAlignment.Center;
+                importer.SetTextureSettings(settings);
+                importer.SaveAndReimport();
+            }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
     }

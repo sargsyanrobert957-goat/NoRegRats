@@ -6,8 +6,15 @@ namespace NoRegRats
 {
     /// <summary>
     /// The controls window (title's Controls screen and the pause screen): the key boxes
-    /// (<see cref="KeyButton"/>), a line saying how to pick a key while one is being changed, and
-    /// Reset. A click anywhere else stops waiting for a key, and so does closing the window.
+    /// (<see cref="KeyButton"/>, two per control), a line saying how to pick a key while one is
+    /// being changed, and Reset. A click anywhere else stops waiting for a key, and so does closing
+    /// the window.
+    ///
+    /// Arrow-key / gamepad navigation is set here, explicitly, so it never leaves the window for a
+    /// button hidden behind it (the title's buttons stay active under its Controls screen): up and
+    /// down go row to row in the same column, left and right between a control's two keys, down from
+    /// the last row to Reset and on to the button below the window (Return), and left from the first
+    /// column to the button beside the window (the pause menu's).
     /// </summary>
     public class ControlsSheet : MonoBehaviour
     {
@@ -17,6 +24,37 @@ namespace NoRegRats
         [SerializeField] Button resetButton;
         [SerializeField] string pressKeyText = "Press a key  (Esc to cancel)";
         [SerializeField] string pressPauseKeyText = "Press a key  (click to cancel)";
+
+        Selectable beside;
+        Selectable below;
+        // Rows in KeyBindings.Control order, columns by slot; empty where a box is missing.
+        Selectable[,] grid;
+
+        /// <summary>The first key box (top row, first key): select it when the window opens.</summary>
+        public Selectable FirstKey
+        {
+            get
+            {
+                BuildGrid();
+                for (int row = 0; row < grid.GetLength(0); row++)
+                    for (int slot = 0; slot < grid.GetLength(1); slot++)
+                        if (grid[row, slot] != null)
+                            return grid[row, slot];
+                return resetButton;
+            }
+        }
+
+        /// <summary>
+        /// The buttons navigation may lead to outside the window: <paramref name="besideLeft"/> to
+        /// its left (from the first column), <paramref name="belowReset"/> under it (from Reset).
+        /// Either can be null.
+        /// </summary>
+        public void SetNeighbours(Selectable besideLeft, Selectable belowReset)
+        {
+            beside = besideLeft;
+            below = belowReset;
+            Wire();
+        }
 
         void Awake()
         {
@@ -28,6 +66,7 @@ namespace NoRegRats
         {
             KeyBindings.Changed += Refresh;
             Refresh();
+            Wire();
         }
 
         void OnDisable()
@@ -50,5 +89,74 @@ namespace NoRegRats
             KeyBindings.Control? waiting = KeyBindings.Rebinding;
             prompt.text = waiting == null ? "" : waiting == KeyBindings.Control.Pause ? pressPauseKeyText : pressKeyText;
         }
+
+        void BuildGrid()
+        {
+            if (grid != null)
+                return;
+            int rows = System.Enum.GetValues(typeof(KeyBindings.Control)).Length;
+            grid = new Selectable[rows, KeyBindings.SlotCount];
+            foreach (KeyButton key in GetComponentsInChildren<KeyButton>(true))
+                if (key.TryGetComponent(out Selectable selectable))
+                    grid[(int)key.Control, key.Slot] = selectable;
+        }
+
+        void Wire()
+        {
+            BuildGrid();
+            int rows = grid.GetLength(0), slots = grid.GetLength(1);
+            for (int row = 0; row < rows; row++)
+                for (int slot = 0; slot < slots; slot++)
+                {
+                    Selectable key = grid[row, slot];
+                    if (key == null)
+                        continue;
+                    Selectable left = slot > 0 ? InRow(row, slot - 1, -1) : beside;
+                    Selectable right = slot < slots - 1 ? InRow(row, slot + 1, 1) : null;
+                    Selectable up = Column(row - 1, slot, -1);
+                    Selectable down = Column(row + 1, slot, 1);
+                    if (down == null)
+                        down = resetButton;
+                    key.navigation = Explicit(up, down, left, right);
+                }
+
+            Selectable lastRow = Column(rows - 1, 0, -1);
+            if (resetButton != null)
+                resetButton.navigation = Explicit(lastRow, below, beside, null);
+            if (below != null)
+                below.navigation = Explicit(resetButton != null ? resetButton : lastRow, null, null, null);
+        }
+
+        // The nearest box in this row, from slot onwards in direction step.
+        Selectable InRow(int row, int slot, int step)
+        {
+            for (int s = slot; s >= 0 && s < grid.GetLength(1); s += step)
+                if (grid[row, s] != null)
+                    return grid[row, s];
+            return null;
+        }
+
+        // The nearest row from row onwards in direction step that has a box, preferring this slot.
+        Selectable Column(int row, int slot, int step)
+        {
+            for (int r = row; r >= 0 && r < grid.GetLength(0); r += step)
+            {
+                if (grid[r, slot] != null)
+                    return grid[r, slot];
+                Selectable other = InRow(r, 0, 1);
+                if (other != null)
+                    return other;
+            }
+            return null;
+        }
+
+        static Navigation Explicit(Selectable up, Selectable down, Selectable left, Selectable right) => new Navigation
+        {
+            mode = Navigation.Mode.Explicit,
+            selectOnUp = up,
+            selectOnDown = down,
+            selectOnLeft = left,
+            selectOnRight = right,
+        };
     }
 }

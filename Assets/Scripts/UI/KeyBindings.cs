@@ -5,13 +5,17 @@ using UnityEngine.InputSystem;
 namespace NoRegRats
 {
     /// <summary>
-    /// The player's own keyboard keys: one key per control, changed on the controls screen, saved
-    /// between launches (PlayerPrefs) and put back to the defaults by Reset. Choosing a key another
-    /// control already uses swaps the two. Mouse and gamepad bindings are left as they are.
+    /// The player's own keyboard keys: two keys per control (slot 0 and slot 1, e.g. A and the left
+    /// arrow), each changed on the controls screen, saved between launches (PlayerPrefs) and put
+    /// back to the defaults by Reset. Choosing a key another control (or the other slot) already
+    /// uses swaps the two. Mouse and gamepad bindings are left as they are.
     /// </summary>
     public static class KeyBindings
     {
         public enum Control { RunLeft, RunRight, Jump, Crouch, Punch, Pause }
+
+        /// <summary>Keys per control: the keyboard bindings each action has in the input actions asset, in order.</summary>
+        public const int SlotCount = 2;
 
         const string SaveKey = "NoRegRats.KeyBindings";
         // After a key press finishes a change, menus ignore that press (it could also be Submit or Pause).
@@ -28,6 +32,10 @@ namespace NoRegRats
         public static bool BlocksMenuKeys => IsRebinding || Time.unscaledTime < settleUntil;
 
         public static Control? Rebinding { get; private set; }
+        /// <summary>Which of <see cref="Rebinding"/>'s keys is being changed.</summary>
+        public static int RebindingSlot { get; private set; }
+
+        public static bool IsWaitingFor(Control control, int slot) => Rebinding == control && RebindingSlot == slot;
 
         static InputActionRebindingExtensions.RebindingOperation operation;
         static InputAction rebindingAction;
@@ -62,19 +70,19 @@ namespace NoRegRats
         }
 
         /// <summary>The key's name as shown on the key box ("A", "Space", "L Shift").</summary>
-        public static string KeyName(Control control)
+        public static string KeyName(Control control, int slot = 0)
         {
-            (InputAction action, int index) = Find(control);
+            (InputAction action, int index) = Find(control, slot);
             if (action == null)
                 return "-";
             return Shorten(action.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions));
         }
 
-        /// <summary>Waits for the next key press and gives it to the control; Esc cancels (click away for Pause).</summary>
-        public static void Rebind(Control control)
+        /// <summary>Waits for the next key press and gives it to the control's key in that slot; Esc cancels (click away for Pause).</summary>
+        public static void Rebind(Control control, int slot = 0)
         {
             CancelRebind();
-            (InputAction action, int index) = Find(control);
+            (InputAction action, int index) = Find(control, slot);
             if (action == null)
                 return;
 
@@ -85,13 +93,14 @@ namespace NoRegRats
                 action.Disable();
             rebindingAction = action;
             Rebinding = control;
+            RebindingSlot = slot;
 
             var rebind = action.PerformInteractiveRebinding(index)
                 .WithControlsHavingToMatchPath("<Keyboard>")
                 .WithControlsExcluding("<Keyboard>/anyKey")
                 .WithMatchingEventsBeingSuppressed()
-                .OnComplete(_ => Finish(control, before, true))
-                .OnCancel(_ => Finish(control, before, false));
+                .OnComplete(_ => Finish(control, slot, before, true))
+                .OnCancel(_ => Finish(control, slot, before, false));
             // Esc is the cancel key, except when choosing the pause key, which may be Esc itself.
             if (control != Control.Pause)
                 rebind.WithCancelingThrough("<Keyboard>/escape");
@@ -110,20 +119,21 @@ namespace NoRegRats
             cancelledFromCode = false;
         }
 
-        /// <summary>Back to A / D, Space, S, K and Esc.</summary>
+        /// <summary>Back to A / D, Space, S, K and Esc, and the arrows, Right Ctrl and P.</summary>
         public static void ResetToDefaults()
         {
             CancelRebind();
             foreach (Control control in All)
-            {
-                (InputAction action, int index) = Find(control);
-                action?.RemoveBindingOverride(index);
-            }
+                for (int slot = 0; slot < SlotCount; slot++)
+                {
+                    (InputAction action, int index) = Find(control, slot);
+                    action?.RemoveBindingOverride(index);
+                }
             Save();
             Changed?.Invoke();
         }
 
-        static void Finish(Control control, string before, bool chosen)
+        static void Finish(Control control, int slot, string before, bool chosen)
         {
             operation.Dispose();
             operation = null;
@@ -137,23 +147,24 @@ namespace NoRegRats
 
             if (chosen)
             {
-                // The key's old owner gets this control's old key.
-                string now = Path(control);
+                // The key's old owner (another control, or this control's other slot) gets this key's old key.
+                string now = Path(control, slot);
                 foreach (Control other in All)
-                {
-                    if (other == control || !string.Equals(Path(other), now, StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    (InputAction action, int index) = Find(other);
-                    action.ApplyBindingOverride(index, before);
-                }
+                    for (int otherSlot = 0; otherSlot < SlotCount; otherSlot++)
+                    {
+                        if ((other == control && otherSlot == slot) || !string.Equals(Path(other, otherSlot), now, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        (InputAction action, int index) = Find(other, otherSlot);
+                        action.ApplyBindingOverride(index, before);
+                    }
                 Save();
             }
             Changed?.Invoke();
         }
 
-        static string Path(Control control)
+        static string Path(Control control, int slot)
         {
-            (InputAction action, int index) = Find(control);
+            (InputAction action, int index) = Find(control, slot);
             return action == null ? "" : action.bindings[index].effectivePath;
         }
 
@@ -163,8 +174,9 @@ namespace NoRegRats
             PlayerPrefs.Save();
         }
 
-        // The control's keyboard binding: its action, and the binding's index in it.
-        static (InputAction, int) Find(Control control)
+        // The control's keyboard binding in that slot (the first, second... keyboard binding of its
+        // action, or of its composite part for Run left / right): its action, and the binding's index.
+        static (InputAction, int) Find(Control control, int slot)
         {
             InputActionAsset actions = InputSystem.actions;
             if (actions == null)
@@ -179,6 +191,7 @@ namespace NoRegRats
             };
             string part = control == Control.RunLeft ? "left" : control == Control.RunRight ? "right" : null;
             InputAction action = actions.FindAction(actionName, throwIfNotFound: true);
+            int found = 0;
             for (int i = 0; i < action.bindings.Count; i++)
             {
                 InputBinding binding = action.bindings[i];
@@ -186,10 +199,13 @@ namespace NoRegRats
                     continue;
                 if (part != null && binding.name != part)
                     continue;
-                if (binding.path.StartsWith("<Keyboard>", StringComparison.Ordinal))
+                if (!binding.path.StartsWith("<Keyboard>", StringComparison.Ordinal))
+                    continue;
+                if (found == slot)
                     return (action, i);
+                found++;
             }
-            Debug.LogError($"KeyBindings: {actionName} has no keyboard binding.");
+            Debug.LogError($"KeyBindings: {actionName} has no keyboard binding number {slot + 1}{(part != null ? " for " + part : "")}.");
             return (null, -1);
         }
 

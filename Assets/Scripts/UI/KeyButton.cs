@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace NoRegRats
 {
     /// <summary>
-    /// One drawn key box on the controls sheet, showing a control's current key. With a Button on it,
+    /// One drawn key box on the controls sheet, showing one of a control's keys. With a Button on it,
     /// clicking it (or Enter / Space while it's selected) waits for a new key. The box widens for long
     /// key names, keeping its right edge where it is.
     /// </summary>
@@ -13,6 +13,8 @@ namespace NoRegRats
     public class KeyButton : MonoBehaviour, IPointerClickHandler, ISubmitHandler
     {
         [SerializeField] KeyBindings.Control control;
+        [Tooltip("Which of the control's keys this box shows: 0 = the first (A), 1 = the second (left arrow).")]
+        [SerializeField, Range(0, KeyBindings.SlotCount - 1)] int slot;
         [Tooltip("Plain-font key name: used if there is no drawn label, and by it for what it can't draw.")]
         [SerializeField] Text label;
         [Tooltip("The key name in the hand-drawn capitals.")]
@@ -32,6 +34,7 @@ namespace NoRegRats
         Button button;
 
         public KeyBindings.Control Control => control;
+        public int Slot => slot;
 
         void Awake()
         {
@@ -64,12 +67,12 @@ namespace NoRegRats
         {
             if (button == null || !button.interactable)
                 return;
-            KeyBindings.Rebind(control);
+            KeyBindings.Rebind(control, slot);
         }
 
         void Refresh()
         {
-            string name = KeyBindings.Rebinding == control ? waitingText : KeyBindings.KeyName(control);
+            string name = KeyBindings.IsWaitingFor(control, slot) ? waitingText : KeyBindings.KeyName(control, slot);
             float width;
             if (drawnLabel != null)
             {

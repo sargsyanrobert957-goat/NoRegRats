@@ -28,7 +28,7 @@ Done: hero art and animation, movement (run, jump, crouch, push), bare-handed pu
 health, 3 lives and respawn at 4 checkpoints, three rat types with telegraphed attack patterns,
 the Rat King (patterns for him are next), the Heart item, the level, the street and
 subway art, HUD (hearts, goal, boss bar), drawn speech bubbles and two conversations (Jeremy's cheese rant, the Rat King before the fight), the full-screen lives count, the drawn title / pause /
-You Won / You Lost screens, changeable keys (Controls on the title and in the pause screen), dust
+You Won / You Lost screens, changeable keys, two per control (Controls on the title and in the pause screen), dust
 and camera-shake effects, sound effects and music (free packs, see `Assets/Audio/CREDITS.md`).
 
 Still open (ask Robert who is taking what before starting one):
@@ -181,10 +181,14 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   Jump (Space / gamepad South), Attack (K / left mouse / gamepad West), Crouch (S / gamepad East),
   Interact, Previous, Next, Look. Sprint still exists in the asset but nothing reads it (the hero
   has one move speed). UI map: the template's actions plus Pause (Esc / gamepad Start); it stays
-  on while menus switch the Player map off. Each control has exactly one keyboard key, and those
-  keys are the player's to change (`KeyBindings`, see "UI"); the asset holds the defaults. Don't
-  add a second keyboard binding to Move left / right, Jump, Attack, Crouch or Pause:
-  `KeyBindings` only knows about the first.
+  on while menus switch the Player map off. Each control has exactly two keyboard keys (slot 0
+  and slot 1), and both are the player's to change (`KeyBindings`, see "UI"); the asset holds the
+  defaults: Run left A / Left arrow, Run right D / Right arrow (Move has two 2D-vector composites,
+  "Keyboard" and "Keyboard 2", each with only left and right parts), Jump Space / Up arrow, Crouch
+  S / Down arrow, Punch (Attack) K / Right Ctrl, Pause Esc / P. `KeyBindings` finds a control's
+  keys by order (its action's first and second keyboard binding), so keep exactly two keyboard
+  bindings on Move left / right, Jump, Attack, Crouch and Pause, and add a third only together with
+  raising `KeyBindings.SlotCount` and a third column of key boxes.
 
 ## Layout
 
@@ -212,7 +216,7 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 | `Assets/Sprites/Placeholder/` | Generated stand-in art (crate, white square used for platforms) |
 | `Assets/Physics/` | `NoFriction.physicsMaterial2D` (on the player so it never sticks to walls) |
 | `Assets/Audio/` | `SFX/` (sound effects), `Music/` (menu, level and boss loops), `CREDITS.md` (where each file came from) |
-| `Assets/Editor/` | Editor-only scripts. `ArtImportSettings` (first-import sprite settings for `Assets/Art/`), `HeroSetup` (Tools > NoRegRats > Set Up Hero Sprite: the hero frames' pivots and the HeroAnimator's idle, run, punch and hurt frames), `CombatSetup` (Tools > NoRegRats > Set Up Combat: sprite sizes, PaperBall and rat prefabs if missing (stats in its `RatTypes` table), the Player's combat components, the test rats), `MovementTestSetup` (Tools > NoRegRats > Set Up Push And Crouch Test), `Level1Builder` (Tools > NoRegRats > Build Level1: creates missing level-piece prefabs and builds Level1 only if it doesn't exist; never overwrites it), `BossArenaSetup` (Tools > NoRegRats > Set Up Boss Arena: boss prefabs if missing, and the fight added to Level1's arena if not there yet), `HudSetup` (Tools > NoRegRats > Set Up HUD: Level1's UI, EventSystem and the sewers goal trigger if not there yet), `PolishSetup` (Tools > NoRegRats > Set Up Effects And Audio: HeroEffects on the Player, "Effects" and "Audio" objects in both scenes if missing), `StreetDressing` (Tools > NoRegRats > Dress Level1 Street: street prefabs if missing, and Level1's first section dressed with them if not already), `PunchSetup` (Tools > NoRegRats > Set Up Punching: PlayerPunch on the Player instead of the old shooter, the Rat King's stop distance), `MenuSetup` (Tools > NoRegRats > Set Up Menus: the drawn title / pause / won / lost screens, the title's Controls button and Controls screen, the key boxes in the controls windows, the full-screen lives count, the hearts made 1.6x bigger (removing the old "Lives: 3" label), the HUD pause button (and removes the old corner controls card), replacing the old plain menus if the drawn ones aren't there and the old fixed picture of the controls with key boxes), `SubwaySetup` (Tools > NoRegRats > Build Subway Station: subway prefabs if missing, and the station added between the street and the sewers if not there yet, moving everything after it right by 56), `EnemyAttackSetup` (Tools > NoRegRats > Set Up Enemy Attacks: RatFighter on Rat1 and Rat3 with their frames and attack settings if it isn't there, and their standing frames), `CheckpointSetup` (Tools > NoRegRats > Set Up Checkpoints: the Checkpoint prefab if missing, the four checkpoints under Level1's `Level/Checkpoints` if not there yet, the Checkpoint sound), `AlphabetSetup` (makes `Assets/Art/UI/Alphabet/Alphabet.asset` from the glyph pictures; used by MenuSetup, StartWallSetup and DialogueSetup), `StartWallSetup` (Tools > NoRegRats > Build Start Wall: the brick wall with the painted controls at the start of the street if it isn't there, removes the old corner controls card, gives the menus' key boxes the drawn capitals, moves the first checkpoint sign past the hero's start), `DialogueSetup` (Tools > NoRegRats > Set Up Dialogue: the drawn speech bubbles on the HUD's `Speech` in place of the old plain one, the punctuation in the drawn alphabet, removes the old SUBWAY joke sign at the start (hidden behind the start wall) and its line, and adds Level1's two conversations if they aren't there yet: `Level/Subway/Cheese Rant` and the Rat King's under `Level/Arena/Boss Arena`; the lines are in its `RantLines` / `KingLines`), `SewerTurtleSetup` (Tools > NoRegRats > Add Sewer Turtle: the sewers' `Left Wall` widened to end at x 115.5, narrowing the empty floor at the bottom of the shaft, and the `Turtle` prefab (made if missing) standing there at x 116.75 if it isn't there yet) |
+| `Assets/Editor/` | Editor-only scripts. `ArtImportSettings` (first-import sprite settings for `Assets/Art/`), `HeroSetup` (Tools > NoRegRats > Set Up Hero Sprite: the hero frames' pivots and the HeroAnimator's idle, run, punch and hurt frames), `CombatSetup` (Tools > NoRegRats > Set Up Combat: sprite sizes, PaperBall and rat prefabs if missing (stats in its `RatTypes` table), the Player's combat components, the test rats), `MovementTestSetup` (Tools > NoRegRats > Set Up Push And Crouch Test), `Level1Builder` (Tools > NoRegRats > Build Level1: creates missing level-piece prefabs and builds Level1 only if it doesn't exist; never overwrites it), `BossArenaSetup` (Tools > NoRegRats > Set Up Boss Arena: boss prefabs if missing, and the fight added to Level1's arena if not there yet), `HudSetup` (Tools > NoRegRats > Set Up HUD: Level1's UI, EventSystem and the sewers goal trigger if not there yet), `PolishSetup` (Tools > NoRegRats > Set Up Effects And Audio: HeroEffects on the Player, "Effects" and "Audio" objects in both scenes if missing), `StreetDressing` (Tools > NoRegRats > Dress Level1 Street: street prefabs if missing, and Level1's first section dressed with them if not already), `PunchSetup` (Tools > NoRegRats > Set Up Punching: PlayerPunch on the Player instead of the old shooter, the Rat King's stop distance), `MenuSetup` (Tools > NoRegRats > Set Up Menus: the drawn title / pause / won / lost screens, the title's Controls button and Controls screen, the key boxes in the controls windows, the full-screen lives count and the lives count under the hearts, the hearts made 1.6x bigger (removing the old "Lives: 3" label), the HUD pause button (and removes the old corner controls card), replacing the old plain menus if the drawn ones aren't there and the old fixed picture of the controls with key boxes, and rebuilding controls windows in an older layout (one key box per control, or the arrow between the keys and the word) as they are now), `SubwaySetup` (Tools > NoRegRats > Build Subway Station: subway prefabs if missing, and the station added between the street and the sewers if not there yet, moving everything after it right by 56), `EnemyAttackSetup` (Tools > NoRegRats > Set Up Enemy Attacks: RatFighter on Rat1 and Rat3 with their frames and attack settings if it isn't there, and their standing frames), `CheckpointSetup` (Tools > NoRegRats > Set Up Checkpoints: the Checkpoint prefab if missing, the four checkpoints under Level1's `Level/Checkpoints` if not there yet, the Checkpoint sound), `AlphabetSetup` (makes `Assets/Art/UI/Alphabet/Alphabet.asset` from the glyph pictures; used by MenuSetup, StartWallSetup and DialogueSetup), `StartWallSetup` (Tools > NoRegRats > Build Start Wall: the brick wall with the painted controls at the start of the street if it isn't there, removes the old corner controls card, gives the menus' key boxes the drawn capitals, moves the first checkpoint sign past the hero's start), `DialogueSetup` (Tools > NoRegRats > Set Up Dialogue: the drawn speech bubbles on the HUD's `Speech` in place of the old plain one, the punctuation in the drawn alphabet, removes the old SUBWAY joke sign at the start (hidden behind the start wall) and its line, and adds Level1's two conversations if they aren't there yet: `Level/Subway/Cheese Rant` and the Rat King's under `Level/Arena/Boss Arena`; the lines are in its `RantLines` / `KingLines`), `SewerTurtleSetup` (Tools > NoRegRats > Add Sewer Turtle: the sewers' `Left Wall` widened to end at x 115.5, narrowing the empty floor at the bottom of the shaft, and the `Turtle` prefab (made if missing) standing there at x 116.75 if it isn't there yet) |
 | `Assets/Settings/` | URP / 2D renderer assets, input actions (from the template) |
 
 ## Player
@@ -326,9 +330,15 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   back to checkpoint 0. Signs further along can be added by placing the prefab with the next
   `index`.
 - The hero can jump 3.5 up and about 4.5 across; keep new gaps and steps within that.
-- Camera (`CameraFollow2D`): looks ahead in the facing direction and down while falling fast,
-  stays inside `bounds` (Level1: x -6..192, y -24..14), and `LockTo(center)` / `Unlock()` hold it
-  on a spot (for the arena).
+- Camera (`CameraFollow2D`), calm like Hollow Knight's: it follows a focus point that only moves
+  when the hero leaves a dead zone around it (`deadZoneHalfWidth` 1.5 left and right,
+  `deadZoneUp` 3.8, above a full jump, and `deadZoneDown` 1). Walking inside it, turning round
+  and jumping leave the view still; walking past its edge, or going too high or too low, pushes
+  it along. While the hero stands on a floor the focus eases to that height (`floorSettleTime`
+  0.45 s). The camera catches up with the focus over `followTime` (0.3 s), looks further down
+  while the hero falls fast (`fallLookDown`), stays inside `bounds` (Level1: x -6..192,
+  y -24..14), and `LockTo(center)` / `Unlock()` hold it on a spot (for the arena). There is no
+  look-ahead (it swung the view on every turn).
 - Background: one tiled `GraphPaper` sprite with `ParallaxBackground` (drifts at 0.6 of the
   camera's movement, tint by depth: blue-grey subway, green-grey sewers). It must stay big
   enough to cover the view everywhere (110 x 44 units now; `SubwaySetup` moved it right by 11.2
@@ -387,7 +397,9 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 
 - Level1's `HUD` canvas (screen-space overlay, scales from 1920 x 1080; built by `HudSetup`):
   `Hearts` (top left, `HeartsDisplay`: one icon per max heart, "+1 heart!" when the max rises;
-  the whole group is scaled 1.6x by `MenuSetup`, and it's the only thing in that corner),
+  the whole group is scaled 1.6x by `MenuSetup`), `Lives Count` under the hearts ("×" and the number of lives
+  left, made from the lives screen's drawings, red on the last life; kept up to date by
+  `LivesScreen`; the "+1 heart!" popup sits under it),
   `Goal` (top centre, `GoalText`), `Boss Bar` (bottom centre, `BossHealthBar`), `Speech`
   (`SpeechBubble`, see "Dialogue"), and the
   `Title Menu`, `Pause Menu`, `Win Screen`, `Lose Screen` panels (components on the HUD root),
@@ -436,7 +448,10 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 - The menus are the team's drawings (built by `MenuSetup`), placed as in the artist's mockups.
   Each button has `MenuButtonFeedback`: it grows and tilts while selected, squashes while held,
   plays Click, and hovering selects it, so mouse and keyboard / gamepad share one highlight.
-  Navigation is up / down and skips buttons that can't be used.
+  Navigation is up / down and skips buttons that can't be used. The title's is explicit, set by
+  `TitleMenu` each time it shows (Start, Continue, Controls, Exit, skipping a greyed-out
+  Continue): its buttons zig-zag, and Unity's automatic navigation went back and forth between
+  Continue and Exit. Any new menu whose buttons aren't in a straight column needs the same.
 - Title (`TitleMenu`): Start (a fresh run), Continue, Controls, Exit (closes the game). Shown on
   launch, after Quit on the pause screen (over the frozen run; Continue goes back into it), and
   after Quit on You Won / You Lost (the level is reloaded fresh behind it). Continue is greyed out
@@ -444,11 +459,22 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   `Controls Screen` (the controls window and Return) over the title; Return or the pause key
   closes it.
 - Changing keys (`KeyBindings`, `KeyButton`, `ControlsSheet`): the controls window (title's
-  Controls screen and beside the pause menu) shows one drawn key box per control: Run left, Run
-  right, Jump, Crouch, Punch, Pause (A, D, Space, S, K, Esc by default). Clicking a box (or
-  Enter / Space on it) shows "?" and "Press a key"; the next keyboard key becomes that control's.
-  Esc cancels (for the Pause key, which may be set to Esc, a click cancels instead). A key another
-  control already has swaps the two. Reset puts the defaults back. Keys are saved in PlayerPrefs
+  Controls screen and beside the pause menu) has a row per control (Run left, Run right, Jump,
+  Crouch, Punch, Pause), read like a settings list: the artist's drawn word on the left ("Run" followed by LEFT / RIGHT in the drawn capitals for the two Run rows; no arrows), then
+  with two drawn key boxes: the first key and the second (A / Left, D / Right, Space / Up,
+  S / Down, K / R Ctrl, Esc / P by default). `KeyButton`'s `slot` says which key a box shows.
+  Clicking a box (or Enter / Space on it) shows "?" and "Press a key"; the next keyboard key
+  becomes that key. Esc cancels (for the Pause keys, which may be set to Esc, a click cancels
+  instead). A key that another control, or the other slot, already has swaps the two. Reset puts
+  the defaults back. The start wall shows only the first keys.
+- The controls window's keyboard / gamepad navigation is explicit, set at runtime by
+  `ControlsSheet` (never Unity's automatic navigation, which used to find the title's buttons
+  hidden under the Controls screen: Down from the last button selected the hidden Exit and Enter
+  quit the game). Up / down go row to row in the same column, left / right between a row's two
+  boxes; down from the last row is Reset, then the button the window's owner gave it with
+  `SetNeighbours` (the title's Return); left from the first column is the button beside it (the
+  pause menu's Continue). The pause menu's Continue / Restart / Quit go right into the first key
+  box. Opening the title's Controls screen selects the first key box. Keys are saved in PlayerPrefs
   (`NoRegRats.KeyBindings`, binding overrides on the project-wide actions) and loaded before the
   first scene; mouse and gamepad bindings never change. Menus ignore a key for 0.25 s after it
   was picked, so choosing Esc or Space doesn't also close a menu or press a button. Key names come
@@ -460,11 +486,14 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 - The HUD's pause button lights up on hover but is never selected (`MenuButtonFeedback`'s
   `selectOnHover` off, navigation None), so Space can't press it; `PlayerPunch` ignores a mouse
   click that lands on a HUD button, and leaving the pause menu clears the selection.
-- Lives (`LivesScreen`, `Lives Screen`): the lives count is no longer in the corner; a full
-  screen (the title's grey, the hero, "×" and the number) shows when a run starts (Start,
+- Lives (`LivesScreen`, `Lives Screen`): a full screen (the title's grey, the hero, "×" and the number) shows when a run starts (Start,
   Restart, Play Again, Start over a run) and after each death, with the game frozen. After a
   death the old number shows, a red stroke crosses it out and the new one pops in; the last life
-  is a red 1 that shakes. It goes after 2 s, or on any key or click once the number is up. Not
+  is a red 1 that shakes. It goes after 2 s, or on any key or click once the number is up: the
+  drawn hero flies down and shrinks onto the playable hero (hidden until it lands, then shown in
+  its place), "× N" flies in a little arc into the `Lives Count` under the hearts, and the grey
+  fades slowly (`flyTime` 0.75 s; `backgroundFadeTime` 1.4 s). The game goes on once the hero
+  has landed, while the grey is still fading. Not
   shown over the title, on Continue, or when the last life is lost (You Lost instead). It knows a
   death from a restart by comparing `GameSession.Lives` with the count it last showed. The
   digits, "×" and the strike are built from strokes on the artist's controls sheet (no drawn
@@ -489,7 +518,9 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   puff, so nothing is allocated during play. Used for the hero's dust (`HeroEffects`: take-off,
   landing, turning, every stride), shot impacts, rat and Rat King poofs, trash hits, the Heart.
 - `CameraFollow2D.ShakeActive(strength, duration)`: hard landings (falling 15+ u/s), the hero
-  getting hurt, the Rat King's defeat. A weaker shake never cuts a stronger one short.
+  getting hurt, punches that land, the Rat King's defeat. A weaker shake never cuts a stronger one
+  short. Every shake is multiplied by the camera's `shakeScale` (0.35), so all of them can be
+  turned up or down in one place.
 - `Sfx.Play(Sfx.Sound.X)` (scene object "Audio/Sound Effects"): Jump, Land, Step, Punch (a punch
   that hits nothing), Hit (a punch that lands), RatPoof, Hurt, KingThrow, KingDefeated, Heart,
   Gate, Click (menu buttons), Gunshot (for the shooting rat, `RatShooter`), Push (the scrape every 0.45 s while a box or bin is pushed, from `PushableBox`), Checkpoint (a checkpoint reached; for now the Heart's chime). Rat attacks use Punch for their swing. Sounds are saved by number in the scenes, so new ones go at the end
