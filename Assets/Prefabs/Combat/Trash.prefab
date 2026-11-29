@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 15
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: eb70a5310fab91b45ba50663d3fd0c3f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a6f8912e98d94d64086937ca72680085, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -157,7 +157,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.22
+  m_Radius: 0.3
 --- !u!114 &4297561892937961419
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,5 +171,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.TrashProjectile
   damage: 1
+  missDepth: 0.9
   lifetime: 4
   spin: 360

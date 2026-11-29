@@ -114,7 +114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf98b52704da9bd43a83dc9130f1753c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.Health
-  maxHealth: 8
+  maxHealth: 24
   invulnerableTime: 0
 --- !u!114 &5543340971280328591
 MonoBehaviour:
@@ -130,12 +130,78 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.RatKing
   walkSpeed: 1.2
   stopDistance: 1.7
+  restTime: 2
+  phaseHealth: 12
+  phase2RestScale: 0.7
+  phase2WalkScale: 1.3
+  phase1Weights: {x: 3, y: 2, z: 0}
+  phase2Weights: {x: 2, y: 2, z: 2}
+  roarTime: 1.5
+  standingFrame: {fileID: 21300000, guid: 3f3a43966c5933246bd7a26c89bda762, type: 3}
+  frameTime: 0.09
+  binFrames:
+  - {fileID: 21300000, guid: 15f437999ef34794a9f08f9abeb3a7ab, type: 3}
+  - {fileID: 21300000, guid: 87ec1bd6e0eb41b4aaf4e7cbc542c739, type: 3}
+  - {fileID: 21300000, guid: 63e9b8e0a0df0534d975ec07e7f77b7e, type: 3}
+  - {fileID: 21300000, guid: 0d2bb4a54e973e44b8e14d7be3b15c25, type: 3}
+  - {fileID: 21300000, guid: a30a7a1abfb36de4d9fbb7dbe72660f5, type: 3}
+  - {fileID: 21300000, guid: 22d9cf551b8596d4d8de1805fe26f986, type: 3}
+  - {fileID: 21300000, guid: da4599c2400ad994dbe8f728fa914e66, type: 3}
+  - {fileID: 21300000, guid: 30fd2569a8ec79c4b91b771bb37b0df0, type: 3}
+  binReleaseFrame: 5
+  stompFrames:
+  - {fileID: 21300000, guid: 3f3a43966c5933246bd7a26c89bda762, type: 3}
+  - {fileID: 21300000, guid: 2bd17f31b4ae2464ba3605a16c39b781, type: 3}
+  - {fileID: 21300000, guid: bd51871c569a3f94ca2f5c19bdbbfa42, type: 3}
+  - {fileID: 21300000, guid: c5429126f14dd3c4aa09b0687c892626, type: 3}
+  - {fileID: 21300000, guid: 072fd189b229eba4bb32fe8370506b08, type: 3}
+  - {fileID: 21300000, guid: b50d87e10d97c9a4eade6c993f88bb6c, type: 3}
+  - {fileID: 21300000, guid: 8c5cd45e221b48e48bf3244b20ba6e10, type: 3}
+  - {fileID: 21300000, guid: aa8321f64168a4540b8f27c91d567bd3, type: 3}
+  - {fileID: 21300000, guid: a12b4ae5054d8c3438823e4debd3d3cb, type: 3}
+  - {fileID: 21300000, guid: 234593f900aa6f14e95137fe53fbc3f2, type: 3}
+  stompImpactFrame: 6
+  vomitFrames:
+  - {fileID: 21300000, guid: 6f9a9ba2a74789a4281a58ba9d5e61c4, type: 3}
+  - {fileID: 21300000, guid: 7b503b357f24b83409a70b50ffaeb7d4, type: 3}
+  - {fileID: 21300000, guid: 01107976d570cf84baba7215d53798c8, type: 3}
+  - {fileID: 21300000, guid: c3dbe38e7df212c43bd51eee2c2e532d, type: 3}
+  - {fileID: 21300000, guid: e8f5c392700be4b4fabffa17cab89ca9, type: 3}
+  - {fileID: 21300000, guid: d2bf3632d18a6e94f965f696aefe7860, type: 3}
+  - {fileID: 21300000, guid: 07155326bbcd4954e9dcbabcd6668a97, type: 3}
+  - {fileID: 21300000, guid: 51dd2834097d02840940450b77a45ab8, type: 3}
+  - {fileID: 21300000, guid: c3edf3a8ae8abc842a3cf67c0134b3fe, type: 3}
+  - {fileID: 21300000, guid: c56ffea714f8b6640b9045b0ca3ce613, type: 3}
+  - {fileID: 21300000, guid: bc0e1d6137ca8fd488cbcc16fea837fd, type: 3}
+  - {fileID: 21300000, guid: 9965fe451fb4e1748a669e3b968260b6, type: 3}
+  - {fileID: 21300000, guid: c7cba0cafe352a04cbc10371db4a50b3, type: 3}
+  - {fileID: 21300000, guid: 362a3000d421ddd4187100e2edc0404a, type: 3}
+  - {fileID: 21300000, guid: 190c435b8781e0343b51069516ecdeec, type: 3}
+  - {fileID: 21300000, guid: b1d10e2cff1fc54458953ab1f72dc30a, type: 3}
+  - {fileID: 21300000, guid: 6054b3d042b780547aa2217cdf6917ac, type: 3}
+  vomitSpitFrame: 9
+  roarFrames: {x: 9, y: 12}
   trashPrefab: {fileID: 4297561892937961419, guid: b9ade97c61051f346b7a8c6b7eb1c8b8, type: 3}
-  throwInterval: 2
-  windUpTime: 0.4
   throwOrigin: {x: 0.8, y: 2.4}
   flightTime: {x: 0.9, y: 1.4}
   throwPace: 6
+  wavePrefab: {fileID: 6061519519967996376, guid: 1fefd494e0da749499199612e6456a9d, type: 3}
+  stompDustPrefab: {fileID: 4346601497326238046, guid: 7cc51829a219d2d47beb139bdad96a4c, type: 3}
+  stompReach: 0.9
+  stompShake: 0.35
+  blobPrefab: {fileID: 7943007552866635123, guid: eae2f4b9efde2cb4a81ce1bbe8bfc425, type: 3}
+  blobCount: 3
+  blobSpread: 1.6
+  mouth: {x: 1.1, y: 2.6}
+  blobFlightTime: 0.8
+  finishWindow: 3
+  comebackHealth: 6
+  getUpTime: 1.2
+  slowMotion: {x: 0.2, y: 0.6}
+  keyBox: {fileID: 21300000, guid: 520b457f04e01ed4e93db24129b35a2f, type: 3}
+  alphabet: {fileID: 11400000, guid: 1575ee4da89052848831eb406669121a, type: 2}
+  promptHeight: 3.7
+  ink: {r: 0.1, g: 0.1, b: 0.1, a: 1}
   heartPrefab: {fileID: 5979243608880077390, guid: d64998b7dda010048962137a63488213, type: 3}
   heartOffset: {x: 0, y: 1.2}
   defeatTime: 0.5
@@ -144,7 +210,6 @@ MonoBehaviour:
   waddleBob: 0.08
   waddleTilt: 4
   waddleSpeed: 6
-  windUpScale: {x: 1.08, y: 0.9}
 --- !u!114 &4093529372682757143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -259,7 +324,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1fb601d5f5ab12e4b848e5eecaade984, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3f3a43966c5933246bd7a26c89bda762, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

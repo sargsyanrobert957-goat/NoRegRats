@@ -31,6 +31,8 @@ namespace NoRegRats
         [SerializeField] float hitShake = 0.06f;
         [Tooltip("Colour of the puff at the fist.")]
         [SerializeField] Color puffColor = new Color(0.95f, 0.94f, 0.9f, 0.95f);
+        [Tooltip("Puff where a punch is blocked (the Rat King while he can't be hurt).")]
+        [SerializeField] Color blockedPuffColor = new Color(0.45f, 0.45f, 0.48f, 0.9f);
         [Tooltip("Plays the drawn punch on every punch.")]
         [SerializeField] HeroAnimator heroAnimator;
 
@@ -98,10 +100,20 @@ namespace NoRegRats
             struck.Clear();
             Physics2D.OverlapBox(fist, new Vector2(reach, height), 0f, filter, overlaps);
             Vector2 impact = knuckles;
+            bool blocked = false;
             foreach (Collider2D other in overlaps)
             {
                 GameObject hit = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
-                if (hit.TryGetComponent(out Health health) && health != ownHealth && struck.Add(health))
+                if (hit.TryGetComponent(out Health health) && health != ownHealth && health.Shielded && !health.IsDead)
+                {
+                    // The shielded Rat King: the punch doesn't count, and sounds and looks like it.
+                    health.TakeDamage(damage, bounds.center);
+                    if (!blocked && struck.Count == 0)
+                        impact = other.ClosestPoint(knuckles);
+                    blocked = true;
+                    continue;
+                }
+                if (hit.TryGetComponent(out health) && health != ownHealth && struck.Add(health))
                 {
                     health.TakeDamage(damage, bounds.center);
                     // The finisher sends it further than the knockback it just gave itself.
@@ -119,6 +131,11 @@ namespace NoRegRats
                 Sfx.Play(Sfx.Sound.Hit);
                 CameraFollow2D.ShakeActive(finisher ? finisherShake : hitShake, finisher ? 0.15f : 0.1f);
                 PuffSpawner.Burst(impact, finisher ? 7 : 4, finisher ? 0.8f : 0.6f, 2.5f, puffColor);
+            }
+            else if (blocked)
+            {
+                Sfx.Play(Sfx.Sound.Blocked);
+                PuffSpawner.Burst(impact, 3, 0.5f, 1.5f, blockedPuffColor);
             }
             else
             {

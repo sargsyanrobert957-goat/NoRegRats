@@ -12,7 +12,8 @@ namespace NoRegRats
     {
         // Saved by number in the scenes, so add new sounds at the end. Punch was Shoot.
         // Gunshot is for the shooting rat (Rat2); Push is the scrape while a box or bin is pushed.
-        public enum Sound { Jump, Land, Step, Punch, Hit, RatPoof, Hurt, KingThrow, KingDefeated, Heart, Gate, Click, Gunshot, Push, Checkpoint }
+        // Blocked: a punch on the shielded Rat King; Roar: his roar between phases.
+        public enum Sound { Jump, Land, Step, Punch, Hit, RatPoof, Hurt, KingThrow, KingDefeated, Heart, Gate, Click, Gunshot, Push, Checkpoint, Blocked, Roar }
 
         [Serializable]
         struct Entry
@@ -20,6 +21,8 @@ namespace NoRegRats
             public Sound sound;
             public AudioClip[] clips;
             [Range(0f, 1f)] public float volume;
+            [Tooltip("Pitch for this sound, times the random pitch. 0 counts as 1 (sounds saved before this setting existed).")]
+            public float pitch;
         }
 
         [SerializeField] Entry[] sounds =
@@ -38,6 +41,9 @@ namespace NoRegRats
             new Entry { sound = Sound.Click, volume = 0.6f },
             new Entry { sound = Sound.Gunshot, volume = 0.8f },
             new Entry { sound = Sound.Push, volume = 0.6f },
+            new Entry { sound = Sound.Checkpoint, volume = 1f },
+            new Entry { sound = Sound.Blocked, volume = 0.9f, pitch = 0.6f },
+            new Entry { sound = Sound.Roar, volume = 1f, pitch = 0.55f },
         };
         [Tooltip("Each play is pitched randomly within this range.")]
         [SerializeField] Vector2 pitchRange = new Vector2(0.94f, 1.06f);
@@ -74,7 +80,7 @@ namespace NoRegRats
                 AudioClip clip = entry.clips[UnityEngine.Random.Range(0, entry.clips.Length)];
                 if (clip == null)
                     return;
-                source.pitch = UnityEngine.Random.Range(pitchRange.x, pitchRange.y);
+                source.pitch = UnityEngine.Random.Range(pitchRange.x, pitchRange.y) * (entry.pitch > 0f ? entry.pitch : 1f);
                 source.PlayOneShot(clip, entry.volume);
                 return;
             }

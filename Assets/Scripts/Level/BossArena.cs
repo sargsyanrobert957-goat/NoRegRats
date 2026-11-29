@@ -50,14 +50,18 @@ namespace NoRegRats
         void OnEnable()
         {
             king.Defeated += OnKingDefeated;
+            king.PhaseTwo += OnPhaseTwo;
             king.GetComponent<Health>().Died += OnKingDied;
         }
 
         void OnDisable()
         {
             king.Defeated -= OnKingDefeated;
+            king.PhaseTwo -= OnPhaseTwo;
             king.GetComponent<Health>().Died -= OnKingDied;
         }
+
+        void OnPhaseTwo() => healthBar.Flash();
 
         // The boss song cuts out on the final punch, with the King's explosion; the escape is silent.
         void OnKingDied() => Music.Stop();
@@ -93,6 +97,7 @@ namespace NoRegRats
         {
             king.StartFight();
             healthBar.Show(king.Health);
+            healthBar.SetNotch(king.PhaseLine);
             goalText.Show(fightGoal);
             Music.PlayBoss();
         }

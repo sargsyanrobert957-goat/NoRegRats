@@ -2730,59 +2730,83 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6fd2566163323c2478bfbd279afdaf74, type: 3}
     volume: 0.7
+    pitch: 0
   - sound: 1
     clips:
     - {fileID: 8300000, guid: bc4cc5059a8488c40a61ab1619375a45, type: 3}
     volume: 0.6
+    pitch: 0
   - sound: 2
     clips:
     - {fileID: 8300000, guid: 9433c1a9c85f5284dbe961c7e81d570f, type: 3}
     volume: 0.35
+    pitch: 0
   - sound: 3
     clips:
     - {fileID: 8300000, guid: 130b8a78216280944a394a48b218e41c, type: 3}
     volume: 0.7
+    pitch: 0
   - sound: 4
     clips:
     - {fileID: 8300000, guid: 259a575180d9d0d4cafe8ef590afab80, type: 3}
     volume: 0.8
+    pitch: 0
   - sound: 5
     clips:
     - {fileID: 8300000, guid: a7d1b930608da67488c33daf5faf8449, type: 3}
     volume: 0.8
+    pitch: 0
   - sound: 6
     clips:
     - {fileID: 8300000, guid: 086ff9b2eff27c14ab310349a595087c, type: 3}
     volume: 0.9
+    pitch: 0
   - sound: 7
     clips:
     - {fileID: 8300000, guid: bce3826b6f3b604469edf9bad22e6562, type: 3}
     volume: 0.8
+    pitch: 0
   - sound: 8
     clips:
     - {fileID: 8300000, guid: dc5811ca05bfe2e45a515ab0d9e95dac, type: 3}
     volume: 1
+    pitch: 0
   - sound: 9
     clips:
     - {fileID: 8300000, guid: ffd120f480b192e4cac29c4fd710c73a, type: 3}
     volume: 1
+    pitch: 0
   - sound: 10
     clips:
     - {fileID: 8300000, guid: fb536880fec65294db8954d0fab9ed35, type: 3}
     volume: 0.8
+    pitch: 0
   - sound: 11
     clips:
     - {fileID: 8300000, guid: d2f909905f04b48439e0de9f2acf4953, type: 3}
     - {fileID: 8300000, guid: 0beb78a1cc6d1074680b492e651bf250, type: 3}
     volume: 0.6
+    pitch: 0
   - sound: 12
     clips:
     - {fileID: 8300000, guid: 58f338de2510cb14b898856145d83abc, type: 3}
     volume: 0.8
+    pitch: 0
   - sound: 13
     clips:
     - {fileID: 8300000, guid: 401a208a1185a2345af5077bbc716cef, type: 3}
     volume: 0.6
+    pitch: 0
+  - sound: 15
+    clips:
+    - {fileID: 8300000, guid: bc4cc5059a8488c40a61ab1619375a45, type: 3}
+    volume: 0.9
+    pitch: 0.6
+  - sound: 16
+    clips:
+    - {fileID: 8300000, guid: dc5811ca05bfe2e45a515ab0d9e95dac, type: 3}
+    volume: 1
+    pitch: 0.55
   pitchRange: {x: 0.94, y: 1.06}
 --- !u!82 &1535307212
 AudioSource:
