@@ -107,6 +107,7 @@ namespace NoRegRats
             BuildPauseButton(hud);
             RemoveControlsHint(hud);
             BuildKeyControls(hud);
+            AddPauseStats(hud);
             AddClickSound();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -262,6 +263,79 @@ namespace NoRegRats
                 edge.effectColor = new Color(0.96f, 0.95f, 0.9f, 0.9f);
                 edge.effectDistance = new Vector2(3f, -3f);
             }
+        }
+
+        /// <summary>
+        /// The stats strip across the top of the pause screen (PauseStats): the artist's ATK, HP and
+        /// ITEMS labels, the values in the drawn capitals, the item icons; on paper inside the drawn
+        /// box frame, so the black ink reads over the dimmed game. Only added if it isn't there yet.
+        /// </summary>
+        internal static void AddPauseStats(Transform hud)
+        {
+            Transform pause = hud.Find("Pause Menu");
+            if (pause == null || pause.Find("Stats") != null)
+                return;
+            const float width = 1300f, height = 120f, labelHeight = 70f, cap = 46f, icon = 70f;
+            DrawnAlphabet alphabet = AlphabetSetup.Get();
+            RectTransform strip = Rect("Stats", pause, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(width, height), new Vector2(0.5f, 1f));
+            var paper = strip.gameObject.AddComponent<Image>();
+            paper.color = new Color(0.96f, 0.95f, 0.9f, 0.96f);
+            paper.raycastTarget = false;
+            Sprite keyArt = KeyArt();
+            Image frame = Picture(Rect("Frame", strip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f)), keyArt);
+            frame.rectTransform.anchorMin = Vector2.zero;
+            frame.rectTransform.anchorMax = Vector2.one;
+            frame.rectTransform.offsetMin = new Vector2(-10f, -10f);
+            frame.rectTransform.offsetMax = new Vector2(10f, 10f);
+            frame.preserveAspect = false;
+            frame.type = Image.Type.Sliced;
+            float referencePixelsPerUnit = hud.GetComponent<CanvasScaler>().referencePixelsPerUnit;
+            frame.pixelsPerUnitMultiplier = referencePixelsPerUnit / keyArt.pixelsPerUnit * keyArt.rect.height / (height * 1.15f);
+
+            float x = 40f;
+            RectTransform Label(string art)
+            {
+                Sprite sprite = Art("Stats/" + art);
+                float w = sprite.rect.width * labelHeight / sprite.rect.height;
+                Image image = Picture(Rect(art, strip, new Vector2(0f, 0.5f), new Vector2(x + w * 0.5f, 0f), new Vector2(w, labelHeight), new Vector2(0.5f, 0.5f)), sprite);
+                x += w + 14f;
+                return image.rectTransform;
+            }
+            DrawnText Value(string name, float w)
+            {
+                RectTransform rect = Rect(name, strip, new Vector2(0f, 0.5f), new Vector2(x, 0f), new Vector2(w, height), new Vector2(0f, 0.5f));
+                var text = rect.gameObject.AddComponent<DrawnText>();
+                text.Configure(alphabet, cap, Ink, DrawnText.Align.Left);
+                x += w;
+                return text;
+            }
+            RectTransform Icon(string name, string path)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                float w = sprite.rect.width * icon / sprite.rect.height;
+                return Picture(Rect(name, strip, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(w, icon), new Vector2(0.5f, 0.5f)), sprite).rectTransform;
+            }
+
+            Label("Atk");
+            DrawnText attack = Value("Attack", 110f);
+            Label("Hp");
+            DrawnText health = Value("Health", 190f);
+            Label("Items");
+            float itemsLeft = x;
+            DrawnText none = Value("None", 200f);
+            none.SetText("NONE");
+            var stats = strip.gameObject.AddComponent<PauseStats>();
+            var so = new SerializedObject(stats);
+            so.FindProperty("attackValue").objectReferenceValue = attack;
+            so.FindProperty("healthValue").objectReferenceValue = health;
+            so.FindProperty("itemsLeft").floatValue = itemsLeft;
+            so.FindProperty("knucklesIcon").objectReferenceValue = Icon("Knuckles", "Assets/Art/Items/BrassKnuckles.png");
+            so.FindProperty("skateboardIcon").objectReferenceValue = Icon("Skateboard", "Assets/Art/Items/Skateboard.png");
+            so.FindProperty("cheeseIcon").objectReferenceValue = Icon("Cheese", "Assets/Art/Items/Cheese.png");
+            x = itemsLeft;
+            so.FindProperty("cheeseCount").objectReferenceValue = Value("Cheese Count", 120f);
+            so.FindProperty("none").objectReferenceValue = none;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>A drawn pause button in the top-right corner, opening the pause menu during play.</summary>
