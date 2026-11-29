@@ -316,7 +316,7 @@ namespace NoRegRats
             if (phase == 1 && health.Current <= phaseHealth && state != State.Roaring)
             {
                 phase = 2;
-                Run(Roar(roarTime, () => PhaseTwo?.Invoke(), 0));
+                Run(Roar(roarTime, () => { PhaseTwo?.Invoke(); RunLog.BossPhaseTwo(); }, 0));
             }
             else if (health.Current <= 0 && state != State.Tired)
             {
@@ -358,6 +358,7 @@ namespace NoRegRats
                 bite.enabled = false;
             Show(standingFrame);
             ShowPrompt(true);
+            RunLog.BossTired();
             for (float t = 0f; t < finishWindow; t += Time.deltaTime)
             {
                 if (promptBar != null)
@@ -365,6 +366,7 @@ namespace NoRegRats
                 yield return null;
             }
             // Too late: he gets up with half a phase.
+            RunLog.BossFinisherMissed();
             ShowPrompt(false);
             if (bite != null)
                 bite.enabled = true;
@@ -532,6 +534,7 @@ namespace NoRegRats
         void OnDied()
         {
             IsFighting = false;
+            RunLog.BossDefeated();
             state = State.Defeated;
             if (routine != null)
                 StopCoroutine(routine);

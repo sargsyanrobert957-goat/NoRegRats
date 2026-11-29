@@ -57,7 +57,10 @@ namespace NoRegRats
                 Sfx.Play(Sfx.Sound.Hurt);
                 // The hit comes from the pit, so the knockback throws the hero away from it.
                 if (hero.TryGetComponent(out Health health))
+                {
+                    RunLog.Hit("Toxic water");
                     health.TakeDamage(damage, transform.position);
+                }
             }
             else if (body.GetComponent<RatEnemy>() != null || body.GetComponent<RatShooter>() != null)
             {

@@ -47,6 +47,7 @@ namespace NoRegRats
         {
             takenItems.Add(item ?? "");
             HasKnuckles = true;
+            RunLog.Item("Brass knuckles");
             ItemsChanged?.Invoke();
         }
 
@@ -54,6 +55,7 @@ namespace NoRegRats
         {
             takenItems.Add(item ?? "");
             HasSkateboard = true;
+            RunLog.Item("Skateboard");
             ItemsChanged?.Invoke();
         }
 
@@ -64,6 +66,7 @@ namespace NoRegRats
                 return false;
             takenItems.Add(item ?? "");
             Cheese++;
+            RunLog.Item(item);
             ItemsChanged?.Invoke();
             return true;
         }
@@ -74,6 +77,7 @@ namespace NoRegRats
             if (Cheese <= 0)
                 return false;
             Cheese--;
+            RunLog.CheeseEaten();
             ItemsChanged?.Invoke();
             return true;
         }
@@ -96,18 +100,21 @@ namespace NoRegRats
         {
             Deaths++;
             Lives = Mathf.Max(0, Lives - 1);
+            RunLog.RecordDeath();
         }
 
         public static void Win()
         {
             endTime = Time.time;
             HasWon = true;
+            RunLog.End("won");
             GameWon?.Invoke();
         }
 
         public static void Lose()
         {
             HasLost = true;
+            RunLog.End("lost");
             GameLost?.Invoke();
         }
 
@@ -127,6 +134,7 @@ namespace NoRegRats
             HasWon = false;
             HasLost = false;
             startTime = Time.time;
+            RunLog.Begin();
         }
 
         // Static values would otherwise carry over between Play sessions in the editor.

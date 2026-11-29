@@ -79,6 +79,7 @@ namespace NoRegRats
             if (index <= GameSession.Checkpoint || other.attachedRigidbody == null || !other.attachedRigidbody.TryGetComponent(out PlayerMovement _))
                 return;
             GameSession.Checkpoint = index;
+            RunLog.Checkpoint(index);
             StartCoroutine(Reach());
         }
 

@@ -67,7 +67,10 @@ namespace NoRegRats
             float y = transform.position.y;
             float x = transform.position.x;
             if (hero.min.y < y + depth && hero.max.x > x - halfWidth && hero.min.x < x + halfWidth)
+            {
+                RunLog.Hit("Rat King vomit puddle");
                 heroHealth.TakeDamage(damage, transform.position);
+            }
         }
     }
 }

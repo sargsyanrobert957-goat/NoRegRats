@@ -47,7 +47,10 @@ namespace NoRegRats
             if (hit != null && hit.TryGetComponent(out PlayerMovement _))
             {
                 if (hit.TryGetComponent(out Health health))
+                {
+                    RunLog.Hit("Gun rat bullet");
                     health.TakeDamage(damage, body.position);
+                }
             }
             else if (hit != null && hit.TryGetComponent(out Health _))
             {

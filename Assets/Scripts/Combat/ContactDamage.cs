@@ -42,7 +42,10 @@ namespace NoRegRats
                 return;
             ColliderDistance2D distance = biteCollider.Distance(playerCollider);
             if (distance.isValid && distance.distance <= reach)
+            {
+                RunLog.Hit(name + " bite");
                 playerHealth.TakeDamage(damage, biteCollider.bounds.center);
+            }
         }
     }
 }

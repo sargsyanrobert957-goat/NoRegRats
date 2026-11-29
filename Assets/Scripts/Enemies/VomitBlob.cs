@@ -72,6 +72,7 @@ namespace NoRegRats
 
             if (heroCollider != null && heroCollider.bounds.Intersects(new Bounds(position, Vector3.one * radius * 2f)))
             {
+                RunLog.Hit("Rat King vomit");
                 heroHealth.TakeDamage(damage, position);
                 Land(new Vector2(position.x, floorY));
                 return;

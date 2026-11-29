@@ -96,6 +96,7 @@ namespace NoRegRats
         void StartFight()
         {
             king.StartFight();
+            RunLog.BossStarted();
             healthBar.Show(king.Health);
             healthBar.SetNotch(king.PhaseLine);
             goalText.Show(fightGoal);

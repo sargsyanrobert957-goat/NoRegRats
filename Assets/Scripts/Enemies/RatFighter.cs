@@ -282,7 +282,10 @@ namespace NoRegRats
             bool across = Mathf.Max(near, far) >= theirs.min.x && Mathf.Min(near, far) <= theirs.max.x;
             bool level = theirs.min.y <= mine.min.y + strikeHeight && theirs.max.y >= mine.min.y;
             if (across && level)
+            {
+                RunLog.Hit(name + " attack");
                 playerHealth.TakeDamage(damage, mine.center);
+            }
         }
 
         void Finish(float rest)

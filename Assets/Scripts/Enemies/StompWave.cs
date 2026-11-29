@@ -94,8 +94,11 @@ namespace NoRegRats
                 Bounds hero = heroCollider.bounds;
                 bool feetLow = hero.min.y < floorY + height;
                 bool overlapping = hero.max.x > next.x - halfWidth && hero.min.x < next.x + halfWidth;
-                if (feetLow && overlapping && heroHealth.TakeDamage(damage, next))
-                    hit = true;
+                if (feetLow && overlapping)
+                {
+                    RunLog.Hit("Rat King stomp");
+                    hit = heroHealth.TakeDamage(damage, next);
+                }
             }
         }
 
