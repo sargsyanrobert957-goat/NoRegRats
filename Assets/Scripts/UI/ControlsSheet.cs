@@ -94,11 +94,22 @@ namespace NoRegRats
         {
             if (grid != null)
                 return;
-            int rows = System.Enum.GetValues(typeof(KeyBindings.Control)).Length;
-            grid = new Selectable[rows, KeyBindings.SlotCount];
-            foreach (KeyButton key in GetComponentsInChildren<KeyButton>(true))
+            // Rows in the order they're drawn, top to bottom (not the order of the Control list:
+            // Skate and Eat, added last, sit above Pause).
+            KeyButton[] keys = GetComponentsInChildren<KeyButton>(true);
+            var controls = new System.Collections.Generic.List<KeyBindings.Control>();
+            var heights = new System.Collections.Generic.Dictionary<KeyBindings.Control, float>();
+            foreach (KeyButton key in keys)
+                if (!heights.ContainsKey(key.Control))
+                {
+                    heights[key.Control] = ((RectTransform)key.transform).anchoredPosition.y;
+                    controls.Add(key.Control);
+                }
+            controls.Sort((a, b) => heights[b].CompareTo(heights[a]));
+            grid = new Selectable[controls.Count, KeyBindings.SlotCount];
+            foreach (KeyButton key in keys)
                 if (key.TryGetComponent(out Selectable selectable))
-                    grid[(int)key.Control, key.Slot] = selectable;
+                    grid[controls.IndexOf(key.Control), key.Slot] = selectable;
         }
 
         void Wire()

@@ -34,6 +34,10 @@ namespace NoRegRats
         [Header("Squash and Stretch")]
         [Tooltip("Scale while crouching. The crouched collider is about two thirds of the standing one.")]
         [SerializeField] Vector2 crouchScale = new Vector2(1.12f, 0.66f);
+        [Tooltip("Scale while dashing on the skateboard: long and low.")]
+        [SerializeField] Vector2 dashScale = new Vector2(1.22f, 0.86f);
+        [Tooltip("The drawn skateboard under the feet, shown only while dashing.")]
+        [SerializeField] SpriteRenderer skateboard;
         [SerializeField] Vector2 riseScale = new Vector2(0.94f, 1.08f);
         [SerializeField] Vector2 fallScale = new Vector2(1.03f, 0.97f);
         [Tooltip("Scale snapped to on take-off, then eased back.")]
@@ -175,6 +179,15 @@ namespace NoRegRats
             breathLeft -= dt;
             if (movement.IsCrouching)
                 target = Vector2.Scale(target, crouchScale);
+            // Riding the skateboard: the in-air drawing, stretched long and low, board under the feet.
+            bool dashing = movement.IsDashing;
+            if (dashing)
+            {
+                spriteRenderer.sprite = runFrames[airFrame];
+                target = dashScale;
+            }
+            if (skateboard != null)
+                skateboard.enabled = dashing;
 
             // Drawn poses go over whatever the hero is doing: hurt first, then a punch.
             hurtLeft -= dt;

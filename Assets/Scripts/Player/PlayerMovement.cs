@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 namespace NoRegRats
 {
     /// <summary>
-    /// Side-scrolling movement: run, crouch, push boxes, and jump with coyote time, jump buffering and
-    /// variable height. Reads the Player/Move, Jump and Crouch input actions; HeroAnimator handles the
+    /// Side-scrolling movement: run, crouch, push boxes, jump with coyote time, jump buffering and
+    /// variable height, and (with the skateboard) dash on Skate: straight ahead, no gravity, once per
+    /// jump. Reads the Player/Move, Jump, Crouch and Skate input actions; HeroAnimator handles the
     /// visuals.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
@@ -47,6 +48,14 @@ namespace NoRegRats
         [Tooltip("How close a PushableBox must be in front of the player to be pushed, in world units.")]
         [SerializeField] float pushReach = 0.05f;
 
+        [Header("Skateboard Dash")]
+        [Tooltip("Dash speed, units per second (with the skateboard; Skate key).")]
+        [SerializeField] float dashSpeed = 20f;
+        [Tooltip("Seconds a dash lasts: speed × time = distance (6 units).")]
+        [SerializeField] float dashTime = 0.3f;
+        [Tooltip("Seconds after a dash before the next one.")]
+        [SerializeField] float dashCooldown = 0.5f;
+
         [Header("Ground Check")]
         [Tooltip("Surfaces sloped up to this many degrees count as ground.")]
         [SerializeField, Range(0f, 89f)] float maxGroundAngle = 50f;
@@ -60,9 +69,13 @@ namespace NoRegRats
         public float CrouchSpeed => crouchSpeed;
         /// <summary>Ignores the controls, e.g. once the hero is dead. They still slow down and land as usual.</summary>
         public bool InputLocked { get; set; }
+        /// <summary>Riding the skateboard: a dash is under way.</summary>
+        public bool IsDashing => dashTimer > 0f;
 
         /// <summary>Raised on the physics step a jump starts.</summary>
         public event Action Jumped;
+        /// <summary>Raised on the physics step a dash starts.</summary>
+        public event Action Dashed;
 
         Rigidbody2D body;
         CapsuleCollider2D capsule;
@@ -71,6 +84,7 @@ namespace NoRegRats
         InputAction moveAction;
         InputAction jumpAction;
         InputAction crouchAction;
+        InputAction skateAction;
         ContactFilter2D groundFilter;
         ContactFilter2D ceilingFilter;
         ContactFilter2D solidFilter;
@@ -84,6 +98,11 @@ namespace NoRegRats
         bool isRising;
         bool canCutJump;
         float knockbackTimer;
+        bool dashPressed;
+        float dashTimer;
+        float dashCooldownTimer;
+        bool airDashUsed;
+        int dashDirection = 1;
 
         float JumpSpeed => Mathf.Sqrt(2f * jumpHeight * gravityScale * -Physics2D.gravity.y);
 
@@ -104,6 +123,7 @@ namespace NoRegRats
             moveAction = actions.FindAction("Player/Move", throwIfNotFound: true);
             jumpAction = actions.FindAction("Player/Jump", throwIfNotFound: true);
             crouchAction = actions.FindAction("Player/Crouch", throwIfNotFound: true);
+            skateAction = actions.FindAction("Player/Skate", throwIfNotFound: true);
 
             // Ground = any contact whose normal points within maxGroundAngle of straight up.
             groundFilter.SetNormalAngle(90f - maxGroundAngle, 90f + maxGroundAngle);
@@ -119,6 +139,7 @@ namespace NoRegRats
                 moveInput = 0f;
                 crouchHeld = false;
                 jumpHeld = false;
+                dashPressed = false;
                 return;
             }
 
@@ -127,6 +148,8 @@ namespace NoRegRats
             jumpHeld = jumpAction.IsPressed();
             if (jumpAction.WasPressedThisFrame())
                 jumpBufferTimer = jumpBufferTime;
+            if (skateAction.WasPressedThisFrame() && GameSession.HasSkateboard)
+                dashPressed = true;
 
             if (moveInput > 0.01f)
                 FacingDirection = 1;
@@ -149,7 +172,40 @@ namespace NoRegRats
             {
                 knockbackTimer -= dt;
                 IsPushing = false;
+                dashTimer = 0f;
+                dashPressed = false;
                 body.gravityScale = gravityScale;
+                return;
+            }
+
+            // The skateboard dash: straight ahead at dashSpeed, no gravity, once per jump.
+            dashCooldownTimer -= dt;
+            if (IsGrounded)
+                airDashUsed = false;
+            if (dashPressed)
+            {
+                dashPressed = false;
+                bool allowed = dashTimer <= 0f && dashCooldownTimer <= 0f && !IsCrouching && (IsGrounded || !airDashUsed);
+                if (allowed)
+                {
+                    dashDirection = FacingDirection;
+                    dashTimer = dashTime;
+                    dashCooldownTimer = dashTime + dashCooldown;
+                    if (!IsGrounded)
+                        airDashUsed = true;
+                    isRising = false;
+                    canCutJump = false;
+                    Dashed?.Invoke();
+                }
+            }
+            if (dashTimer > 0f)
+            {
+                dashTimer -= dt;
+                IsPushing = false;
+                body.gravityScale = 0f;
+                body.linearVelocity = new Vector2(dashDirection * dashSpeed, 0f);
+                if (dashTimer <= 0f)
+                    body.linearVelocity = new Vector2(dashDirection * moveSpeed, 0f);
                 return;
             }
 

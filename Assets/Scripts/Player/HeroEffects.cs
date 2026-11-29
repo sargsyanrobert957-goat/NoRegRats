@@ -32,8 +32,28 @@ namespace NoRegRats
             bodyCollider = GetComponent<Collider2D>();
         }
 
-        void OnEnable() => movement.Jumped += OnJumped;
-        void OnDisable() => movement.Jumped -= OnJumped;
+        void OnEnable()
+        {
+            movement.Jumped += OnJumped;
+            movement.Dashed += OnDashed;
+        }
+
+        void OnDisable()
+        {
+            movement.Jumped -= OnJumped;
+            movement.Dashed -= OnDashed;
+        }
+
+        // The skateboard dash: a whoosh and a burst of dust left behind, then a trail while it lasts.
+        void OnDashed()
+        {
+            Sfx.Play(Sfx.Sound.Punch);
+            Sfx.Play(Sfx.Sound.Push);
+            CameraFollow2D.ShakeActive(0.08f, 0.1f);
+            Vector2 behind = new Vector2(-movement.FacingDirection, 0.2f);
+            PuffSpawner.Burst(Feet, 4, 0.8f, 2f, dustColor);
+            PuffSpawner.Spawn(Feet, 1f, behind * 3f, dustColor);
+        }
         void Start() => lastFacing = movement.FacingDirection;
 
         Vector2 Feet => new Vector2(bodyCollider.bounds.center.x, bodyCollider.bounds.min.y + 0.1f);
@@ -55,7 +75,11 @@ namespace NoRegRats
             else if (!wasGrounded)
                 Land();
 
-            if (grounded && Mathf.Abs(velocity.x) > 1f)
+            // A dust trail behind the skateboard.
+            if (movement.IsDashing && Random.value < 0.6f)
+                PuffSpawner.Spawn(Feet + new Vector2(-0.4f * movement.FacingDirection, 0f), 0.5f, new Vector2(-movement.FacingDirection, 0.5f), dustColor);
+
+            if (grounded && Mathf.Abs(velocity.x) > 1f && !movement.IsDashing)
             {
                 if (movement.FacingDirection != lastFacing)
                     PuffSpawner.Spawn(Feet - Vector2.right * (0.3f * movement.FacingDirection), 1f, new Vector2(-2f * movement.FacingDirection, 0.4f), dustColor);

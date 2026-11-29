@@ -29,6 +29,16 @@ namespace NoRegRats
         /// <summary>Width of what is shown, in canvas units.</summary>
         public float Width { get; private set; }
 
+        /// <summary>Sets it up from code (the Rat King's finishing-hit prompt is built at runtime).</summary>
+        public void Configure(DrawnAlphabet drawnAlphabet, float height, Color ink, Align align)
+        {
+            alphabet = drawnAlphabet;
+            capHeight = height;
+            color = ink;
+            alignment = align;
+            shown = null;
+        }
+
         public void SetText(string text)
         {
             text ??= "";

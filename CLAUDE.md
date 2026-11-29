@@ -26,8 +26,8 @@ escape → You Won. Losing all 3 lives shows You Lost.
 
 Done: hero art and animation, movement (run, jump, crouch, push), bare-handed punching in combos,
 health, 3 lives and respawn at 4 checkpoints, three rat types with telegraphed attack patterns,
-the Rat King (patterns for him are next), the Heart item, the level, the street and
-subway art, HUD (hearts, goal, boss bar), drawn speech bubbles and two conversations (Jeremy's cheese rant, the Rat King before the fight), the full-screen lives count, the drawn title / pause /
+the Rat King (two phases, three drawn attacks and a finishing blow), the Heart item, the items (brass knuckles at the end of the station's pit crossing, the skateboard dash needed for the sewers' toxic gap, cheese to carry and eat), the level, the street and
+subway art (with the drawn station backdrop), the sewer art, HUD (hearts, goal, boss bar), drawn speech bubbles and two conversations (Jeremy's cheese rant, the Rat King before the fight), the full-screen lives count, the drawn title / pause /
 You Won / You Lost screens, changeable keys, two per control (Controls on the title and in the pause screen), dust
 and camera-shake effects, sound effects and music (free packs, see `Assets/Audio/CREDITS.md`).
 
@@ -35,11 +35,10 @@ Still open (ask Robert who is taking what before starting one):
 
 | Task | What it needs | How it plugs in |
 |---|---|---|
-| Brass knuckles | Item art; then code: picking them up raises punch damage | Not started. `PlayerPunch`'s `damage` is the value to raise |
 | Pause button drawing | A PNG of the in-game pause button, saved over `Assets/Art/UI/Menus/PauseButton.png` | The current one is a stand-in drawn to match the menu buttons |
 | Hand-drawn font | A `.ttf` or `.otf` file | See "Adding a font" below |
-| Final art for rats, Rat King, Heart, sewer pieces | PNGs with transparent backgrounds | See "Replacing art" below. The current ones are cut out of the paper-prototype photos |
-| Windows build and submission files | Unity, File > Build Profiles | See "Building the game" below |
+| Final art for the old placeholder pieces | PNGs with transparent backgrounds | The Rat King, the rats, the Heart, the items and the sewers now use the artist's drawings; still cut from the paper-prototype photos: the `Level/` pieces (train car, stone bridge, gate bars, signs) and `PaperBall`. See "Replacing art" below |
+| Windows build and submission files | Unity, Tools > NoRegRats > Build Windows | See "Building the game" below |
 | GDD Section 6: Game Loop | Writing | Describe the loop in the table above: move, fight rats, reach and beat the boss, take the Heart, escape |
 
 ## How to work on this project (teammates, and Claude working for them)
@@ -118,9 +117,15 @@ assigned in Level1 and MovementTest. To swap or add a sound:
 
 ### Building the game
 
-1. File > Build Profiles > Windows. Level1 must be first in the scene list (it is).
-2. Build into a new empty folder outside `Assets/`, for example `Builds/NoRegRats/` (`Builds/`
-   is not committed). Zip that whole folder for submission; the `.exe` needs the files next to it.
+1. Tools > NoRegRats > Build Windows (`BuildTool`): builds Level1 (the whole game) for 64-bit
+   Windows into `Desktop/NoRegRats_Draft/Build/NoRegRats/` (`NoRegRats.exe` and the files it
+   needs next to it), zips that folder as `Desktop/NoRegRats_Draft/Build/NoRegRats_Windows.zip`
+   for the submission, and shows the zip. The old build in that folder is replaced each time.
+   Batch mode: `-executeMethod NoRegRats.BuildTool.BuildWindows -quit` (Unity must be closed;
+   if a batch build is cut off, delete the `Assets/Resources/PerformanceTestRunInfo*.json` files
+   it leaves behind instead of committing them).
+2. By hand instead: File > Build Profiles > Windows, Level1 first in the scene list (it is), into
+   an empty folder outside `Assets/`; zip the whole folder.
 3. Play the built `.exe` from title to win screen before submitting.
 4. Scripts for submission: Assets > Export Package, tick `Assets/Scripts` (and `Assets/Editor`),
    save as `NoRegRats_Scripts.unitypackage`.
@@ -152,7 +157,7 @@ background):
 Also still wanted: a hand-drawn font for the longer texts (stats and goal text use Unity's default
 font), a full hand-drawn alphabet and digits 0–9 to replace the stand-in one, and, for the enemies, wind-up or lunge poses for Rat1 and Rat3 and a
 "gun raised high" pose for Rat2 (their attacks currently reuse the existing frames plus squash and
-a tilt). The Checkpoint sound is the Heart's chime for now.
+a tilt). The Checkpoint sound is the Heart's chime for now. For the Rat King: a tired / slumped pose (the tired state squashes his standing drawing), a vomit blob and a puddle drawing (now the puff tinted green, `VomitBlob` / `VomitPuddle` prefabs), and a roar sound and a "blocked punch" sound (now KingDefeated and Land pitched down, the Roar and Blocked entries in `Sfx`).
 
 ## Rules
 
@@ -179,15 +184,16 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   and are the project-wide actions, read through `InputSystem.actions`
   (e.g. `InputSystem.actions.FindAction("Player/Jump")`). Player map: Move (A / D, left stick),
   Jump (Space / gamepad South), Attack (K / left mouse / gamepad West), Crouch (S / gamepad East),
-  Interact, Previous, Next, Look. Sprint still exists in the asset but nothing reads it (the hero
+  Skate (L Shift / gamepad right shoulder), Eat (E / gamepad left shoulder), Interact, Previous,
+  Next, Look. Sprint and Interact still exist in the asset (with Left Shift and E among their keys) but nothing reads them (the hero
   has one move speed). UI map: the template's actions plus Pause (Esc / gamepad Start); it stays
   on while menus switch the Player map off. Each control has exactly two keyboard keys (slot 0
   and slot 1), and both are the player's to change (`KeyBindings`, see "UI"); the asset holds the
   defaults: Run left A / Left arrow, Run right D / Right arrow (Move has two 2D-vector composites,
   "Keyboard" and "Keyboard 2", each with only left and right parts), Jump Space / Up arrow, Crouch
-  S / Down arrow, Punch (Attack) K / Right Ctrl, Pause Esc / P. `KeyBindings` finds a control's
+  S / Down arrow, Punch (Attack) K / Right Ctrl, Pause Esc / P, Skate L Shift / R Shift, Eat E / "/". `KeyBindings` finds a control's
   keys by order (its action's first and second keyboard binding), so keep exactly two keyboard
-  bindings on Move left / right, Jump, Attack, Crouch and Pause, and add a third only together with
+  bindings on Move left / right, Jump, Attack, Crouch, Skate, Eat and Pause, and add a third only together with
   raising `KeyBindings.SlotCount` and a third column of key boxes.
 
 ## Layout
@@ -198,25 +204,28 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 | `Assets/Scenes/MovementTest.unity` | Sandbox: ground, platforms, pushable crates, a tall block, a low ceiling, a crawl tunnel, one test rat of each type ("Test Rat", "Test Red-cap", "Test Jacket"). Second in Build Settings |
 | `Assets/Prefabs/Level/` | Level pieces: `Checkpoint` (the checkpoint sign; see Level1), `Block` (dark ink rectangle, scale it), `Crate` (pushable), `TrainCar`, `StoneBridge`, `BrickLedge`, `ACUnit`, `Pipe`, `ScaffoldBar` (art with colliders on the solid part), `Sign_Sewers`, `Sign_Subway` (no collider), `Gate` (tiled bars + `SlidingGate`), `Turtle` (the sewer easter egg: the artist's turtle with the red headband, no collider, no lines) |
 | `Assets/Prefabs/Level/Street/` | The team's street art as prefabs: `Sidewalk` (slab; swap its sprite between Ground1–4), `Road`, `SidewalkChunk_Small` / `_Pipe` / `_Double` / `_Wide` (floating platforms), `FireHydrant`, `PowerBox` (solid props), `Dumpster` (pushable). Pivots sit on the walking line or base, so place them by where you stand |
+| `Assets/Prefabs/Level/Sewers/` | The artist's Level3 sewer pieces (made by `ReskinSetup`): `SewerFloor` (plank slab, no collider, pivot on the walking line), `SewerTile_Single` / `_Double` / `_Triple` (floating tiles, 0.9 / 1.55 / 2.2 wide, a thin collider under the walking line), `Crate` (1.3 tall) and `GasCan` (solid), `Barrel` (decoration) |
 | `Assets/Prefabs/Level/Subway/` | The team's subway ("Level 2") art as prefabs: `Platform` (the tiled platform floor, no collider), `PlatformTile_Single` / `_Double` / `_Triple` (floating platforms), `FireExtinguisher`, `WetFloorSign`, `RecycleBins`, `PhoneBooth` (solid props). Pivots on the walking line or base, as for the street |
 | `Assets/Prefabs/Player.prefab` | The player |
-| `Assets/Prefabs/Combat/` | `PaperBall` (the old shot, unused since the hero punches), `Trash` (the Rat King's) |
-| `Assets/Prefabs/Enemies/` | `Rat1` (the chain rat, the regular rat: 3 HP, bite 1, speed 1.8), `Rat3` (the jacket machete rat: 4 HP, bite 2, speed 1.3), `Rat_Gunner` (the gun rat, Rat2: 3 HP, bite 2, bullet 2, shoots), `RatKing` (8 HP, bite 2, trash 1) |
-| `Assets/Prefabs/Items/` | `Heart` (dropped by the Rat King) |
-| `Assets/Scripts/Player/` | `PlayerMovement`, `HeroAnimator`, `PlayerHealth`, `PlayerPunch`, `HeroEffects` |
+| `Assets/Prefabs/Combat/` | `PaperBall` (the old shot, unused since the hero punches), `Trash` (the Rat King's bin, the artist's drawn bin), `StompWave`, `StompDust`, `VomitBlob`, `VomitPuddle` (the Rat King's stomp and vomit, made by `RatKingSetup`) |
+| `Assets/Prefabs/Enemies/` | `Rat1` (the chain rat, the regular rat: 3 HP, bite 1, speed 1.8), `Rat3` (the jacket machete rat: 4 HP, bite 2, speed 1.3), `Rat_Gunner` (the gun rat, Rat2: 3 HP, bite 2, bullet 2, shoots), `RatKing` (24 HP in two phases, bite 2, bin / stomp / vomit 1) |
+| `Assets/Prefabs/Items/` | `Heart` (dropped by the Rat King, with a sparkle), `Knuckles`, `Skateboard`, `Cheese` (`ItemPickup`s, made by `ItemSetup`) |
+| `Assets/Scripts/Player/` | `PlayerMovement`, `HeroAnimator`, `PlayerHealth`, `PlayerPunch`, `HeroEffects`, `CheeseEater` |
 | `Assets/Scripts/Combat/` | `Health`, `DamageFlash`, `Projectile`, `ContactDamage` |
-| `Assets/Scripts/Enemies/` | `RatEnemy`, `RatFighter` (a rat's attacks), `RatAnimator`, `RatShooter`, `EnemyBullet`, `RatKing`, `TrashProjectile` |
-| `Assets/Scripts/Items/` | `HeartPickup` |
-| `Assets/Scripts/Level/` | `GameSession` (lives, what survives a death, the last checkpoint, the win or loss, run time), `Checkpoint`, `ParallaxBackground`, `BossArena`, `SlidingGate`, `LevelExit`, `GoalTrigger`, `SpeechTrigger`, `Conversation` (lines said in turn in the speech bubble, game frozen, Enter to go on), `ConversationTrigger` |
-| `Assets/Scripts/UI/` | `ScreenFader` (fade out, reload the level, fade in), `BossHealthBar`, `HeartsDisplay`, `LivesScreen` (the full-screen lives count), `DrawnAlphabet` and `DrawnText` (the hand-drawn capitals), `GoalText`, `SpeechBubble` (the drawn speech bubble, see "Dialogue"), `TitleMenu`, `PauseMenu`, `WinScreen`, `LoseScreen`, `MenuButtonFeedback`, `GamePause` (freeze behind menus), `KeyBindings` (the player's keys: change, save, reset), `KeyButton` (one key box on the controls window), `ControlsSheet` (the controls window: prompt, Reset) |
-| `Assets/Art/` | Drawn art. `Hero/`: `Hero_Idle.png`, `Hero_Run_1..8.png`, `Hero_Punch_1.png` (guard) and `Hero_Punch_2.png` (arm out), and `Hero_Hurt.png` (originals at full size; imported capped at 512 px). `Rats/Rat1/`, `Rats/Rat2/` and `Rats/Rat3/` (jacket machete rat, `Rat3_Anim_1..5`, `Rat3_Standing`, `Rat3_Hit`): the team artist's chain rat (`Rat1_Anim_1..8`, `Rat1_Standing`, `Rat1_Hit`) and gun rat (`Rat2_Standing`, `Rat2_Shoot_1..4`, `Rat2_Hit`, `Bullet`); both drawn facing left, full-size originals (imported capped at 512 px; Rat1 is 1.8 units tall on its canvas and Rat2 1.65, feet on the origin). `Rats/`: `Rat_Plain.png`, `Rat_RedCap.png`, `Rat_Jacket.png`, `RatKing.png`, cut out of the paper-prototype sketch photos (placeholders; replace with same-named PNGs). `Items/Heart.png` (cut out). `NPCs/Turtle.png`: the artist's turtle (trimmed, imported 1.3 units tall, feet at the pivot; the drawing looks left, so the prefab mirrors it). `Placeholder/`: `PaperBall.png`, `Trash.png`, `Bars.png` (tiles vertically, 1 x 4 units), `Puff.png` (scribble puff, 1 unit). `Level/`: level pieces cut out of the sketch photos (the train car is one drawn end mirrored; the two signs were redrawn because their light grey can't be separated from the grid), and `Checkpoint.png` / `CheckpointTick.png` (stand-ins, see "Stand-in art"; imported at full size, not capped at 512). `Street/`: the team artist's street pieces (Ground1–4 sidewalk slabs, Street road strip, Tile1/1_2/2/3 floating sidewalk chunks, FireHydrant, GarbageBin, PowerBox), sized from their mockup. `Background/GraphPaper.png`: generated, tiles at 1 cell = 1 unit. `Background/Resources/`: `City1_*.png` / `City2_*.png`, the team's two skylines split into `Far`, `Mid` and `Near` layers with transparent backgrounds (replace with same-named PNGs). `Subway/`: the team artist's subway pieces (Ground platform floor, Tile1–3 floating tiles, FireExtinguisher, WetFloorSign, RecycleBin, PhoneBooth), sized from their mockup. `UI/`: `HeartFull.png` / `HeartEmpty.png` (made from the Heart cut-out), `SpeechBubble.png` (the old plain bubble, no longer used); `UI/Dialogue/` (the speech bubbles, stand-ins: see "Stand-in art" and "Dialogue"); `UI/Menus/`: the team's menu drawings, cut from their mockups: `Title/` (Title, Start, Continue, Exit, Character, and `Controls.png`, made from CONTINUE's box and letters cut from START and CONTINUE, the L being CONTINUE's E without two arms), `Window.png` (the frame shared by pause / won / lost / controls), `Restart.png`, `Quit.png`, `Controls.png` (the artist's controls sheet; its last line, "SPACE → Punch", is built from letters cut from the other four; no longer shown whole, its words were cut into `Controls/`), `Lives/` (the lives screen: `Hero.png`, a copy of `Hero_Idle` at UI size; `One`, `Two`, `Three`, `Times`, `Strike` built from the controls sheet's strokes: the "l" of Ctrl, the C of Ctrl mirrored, the "/" of A/D and the arrow's shaft; white so Unity can tint them; replace with same-named drawings), `Controls/` (the controls window's pieces: `Arrow`, `Run`, `Jump`, `Crouch`, `Punch`, `Pause` cut from `Controls.png`; `Key.png`, the START box emptied, stretched round each key name (its frame is the sprite border); `Reset.png` and `Return.png` in the START box, from START's and CONTINUE's letters), `PauseButton.png` (stand-in for the in-game pause button), `Paused/Continue.png`, `YouWon/` (YouWon, Stats labels, PlayAgain, Quit), `YouLost/YouLost.png`. `Fonts/` (not there yet): put the hand-drawn font here; see "UI" |
+| `Assets/Scripts/Enemies/` | `RatEnemy`, `RatFighter` (a rat's attacks), `RatAnimator`, `RatShooter`, `EnemyBullet`, `RatKing`, `TrashProjectile`, `StompWave`, `VomitBlob`, `VomitPuddle` |
+| `Assets/Scripts/Items/` | `HeartPickup`, `ItemPickup` (knuckles, skateboard, cheese) |
+| `Assets/Scripts/Level/` | `GameSession` (lives, what survives a death, the last checkpoint, the win or loss, run time), `Checkpoint`, `ParallaxBackground`, `BossArena`, `SlidingGate`, `LevelExit`, `GoalTrigger`, `SpeechTrigger`, `Conversation` (lines said in turn in the speech bubble, game frozen, Enter to go on), `ConversationTrigger`, `ToxicPit` (the sewers' toxic gap), `ParallaxLayers` (drawings that drift with the camera from a fixed point: the station's backdrop) |
+| `Assets/Scripts/UI/` | `ScreenFader` (fade out, reload the level, fade in), `BossHealthBar`, `HeartsDisplay`, `LivesScreen` (the full-screen lives count), `DrawnAlphabet` and `DrawnText` (the hand-drawn capitals), `GoalText`, `SpeechBubble` (the drawn speech bubble, see "Dialogue"), `TitleMenu`, `PauseMenu`, `WinScreen`, `LoseScreen`, `MenuButtonFeedback`, `GamePause` (freeze behind menus), `KeyBindings` (the player's keys: change, save, reset), `KeyButton` (one key box on the controls window), `ControlsSheet` (the controls window: prompt, Reset), `CheeseDisplay` (the cheese count under the lives count), `PauseStats` (the pause screen's stats strip) |
+| `Assets/Art/` | Drawn art. `Hero/`: `Hero_Idle.png`, `Hero_Run_1..8.png`, `Hero_Punch_1.png` (guard) and `Hero_Punch_2.png` (arm out), and `Hero_Hurt.png` (originals at full size; imported capped at 512 px). `Rats/Rat1/`, `Rats/Rat2/` and `Rats/Rat3/` (jacket machete rat, `Rat3_Anim_1..5`, `Rat3_Standing`, `Rat3_Hit`): the team artist's chain rat (`Rat1_Anim_1..8`, `Rat1_Standing`, `Rat1_Hit`) and gun rat (`Rat2_Standing`, `Rat2_Shoot_1..4`, `Rat2_Hit`, `Bullet`); both drawn facing left, full-size originals (imported capped at 512 px; Rat1 is 1.8 units tall on its canvas and Rat2 1.65, feet on the origin). `Rats/`: `Rat_Plain.png`, `Rat_RedCap.png`, `Rat_Jacket.png`, cut out of the paper-prototype sketch photos (placeholders; replace with same-named PNGs), and `RatKing.png` (the artist's King standing; no longer shown, the frames below replace it). `Rats/RatKing/`: the King's animations (`Stomp_01..10`, `Bin_01..08`, `ThrowUp_01..17`) and `TrashBin.png`, see `RatKing` under "Combat and enemies". `Effects/`: `StompDust_1..6`, the artist's dust cloud for the stomp. `Items/`: `Heart.png` (the artist's drawn heart), `BrassKnuckles.png`, `Skateboard.png`, `SkateboardSide.png` (the board turned on its side, for under the hero's feet), `Cheese.png`, `Sparkle1.png` / `Sparkle2.png` (the artist's items, trimmed and scaled to 300–400 px). `Sewers/ToxicWater.png` (Level3's toxic water strip, for the skateboard gap). `NPCs/Turtle.png`: the artist's turtle (trimmed, imported 1.3 units tall, feet at the pivot; the drawing looks left, so the prefab mirrors it). `Placeholder/`: `PaperBall.png`, `Trash.png`, `Bars.png` (tiles vertically, 1 x 4 units), `Puff.png` (scribble puff, 1 unit). `Level/`: level pieces cut out of the sketch photos (the train car is one drawn end mirrored; the two signs were redrawn because their light grey can't be separated from the grid), and `Checkpoint.png` / `CheckpointTick.png` (stand-ins, see "Stand-in art"; imported at full size, not capped at 512). `Street/`: the team artist's street pieces (Ground1–4 sidewalk slabs, Street road strip, Tile1/1_2/2/3 floating sidewalk chunks, FireHydrant, GarbageBin, PowerBox), sized from their mockup. `Background/GraphPaper.png`: generated, tiles at 1 cell = 1 unit. `Background/Resources/`: `City1_*.png` / `City2_*.png`, the team's two skylines split into `Far`, `Mid` and `Near` layers with transparent backgrounds (replace with same-named PNGs). `Subway/`: the team artist's subway pieces (Ground platform floor, Tile1–3 floating tiles, FireExtinguisher, WetFloorSign, RecycleBin, PhoneBooth), sized from their mockup. `UI/`: `HeartFull.png` / `HeartEmpty.png` (made from the Heart cut-out), `SpeechBubble.png` (the old plain bubble, no longer used); `UI/Dialogue/` (the speech bubbles, stand-ins: see "Stand-in art" and "Dialogue"); `UI/Menus/`: the team's menu drawings, cut from their mockups: `Title/` (Title, Start, Continue, Exit, Character, and `Controls.png`, made from CONTINUE's box and letters cut from START and CONTINUE, the L being CONTINUE's E without two arms), `Window.png` (the frame shared by pause / won / lost / controls), `Restart.png`, `Quit.png`, `Controls.png` (the artist's controls sheet; its last line, "SPACE → Punch", is built from letters cut from the other four; no longer shown whole, its words were cut into `Controls/`), `Lives/` (the lives screen: `Hero.png`, a copy of `Hero_Idle` at UI size; `One`, `Two`, `Three`, `Times`, `Strike` built from the controls sheet's strokes: the "l" of Ctrl, the C of Ctrl mirrored, the "/" of A/D and the arrow's shaft; white so Unity can tint them; replace with same-named drawings), `Controls/` (the controls window's pieces: `Arrow`, `Run`, `Jump`, `Crouch`, `Punch`, `Pause` cut from `Controls.png`; `Key.png`, the START box emptied, stretched round each key name (its frame is the sprite border); `Reset.png` and `Return.png` in the START box, from START's and CONTINUE's letters), `PauseButton.png` (stand-in for the in-game pause button), `Paused/Continue.png`, `YouWon/` (YouWon, Stats labels, PlayAgain, Quit), `YouLost/YouLost.png`. `Fonts/` (not there yet): put the hand-drawn font here; see "UI" |
+| `Assets/Scripts/Analytics/` | `RunLog` (a JSON file per run for playtests and the showcase, see "Analytics"), `AnalyticsFolderLink` (the title's "Playtest data" link) |
+| `Analytics/` (project folder, not in Assets) | `MakeReport.ps1` (turns run logs into an HTML report with graphs), `Survey.md` (the showcase survey questions) |
 | `Assets/Scripts/Objects/` | `PushableBox` |
-| `Assets/Scripts/Effects/` | `PuffSpawner` (pooled dust / paper-scrap puffs), `Sfx` (sound effects), `Music` (menu, level and boss tracks) |
+| `Assets/Scripts/Effects/` | `PuffSpawner` (pooled dust / paper-scrap puffs), `Sfx` (sound effects), `Music` (menu, level and boss tracks), `SpriteFlipbook` (steps a sprite through drawn frames, once or looped), `Sparkle` (the drawn sparkle behind pickups) |
 | `Assets/Scripts/Camera/` | `CameraFollow2D` (on the Main Camera) |
 | `Assets/Sprites/Placeholder/` | Generated stand-in art (crate, white square used for platforms) |
 | `Assets/Physics/` | `NoFriction.physicsMaterial2D` (on the player so it never sticks to walls) |
 | `Assets/Audio/` | `SFX/` (sound effects), `Music/` (menu, level and boss loops), `CREDITS.md` (where each file came from) |
-| `Assets/Editor/` | Editor-only scripts. `ArtImportSettings` (first-import sprite settings for `Assets/Art/`), `HeroSetup` (Tools > NoRegRats > Set Up Hero Sprite: the hero frames' pivots and the HeroAnimator's idle, run, punch and hurt frames), `CombatSetup` (Tools > NoRegRats > Set Up Combat: sprite sizes, PaperBall and rat prefabs if missing (stats in its `RatTypes` table), the Player's combat components, the test rats), `MovementTestSetup` (Tools > NoRegRats > Set Up Push And Crouch Test), `Level1Builder` (Tools > NoRegRats > Build Level1: creates missing level-piece prefabs and builds Level1 only if it doesn't exist; never overwrites it), `BossArenaSetup` (Tools > NoRegRats > Set Up Boss Arena: boss prefabs if missing, and the fight added to Level1's arena if not there yet), `HudSetup` (Tools > NoRegRats > Set Up HUD: Level1's UI, EventSystem and the sewers goal trigger if not there yet), `PolishSetup` (Tools > NoRegRats > Set Up Effects And Audio: HeroEffects on the Player, "Effects" and "Audio" objects in both scenes if missing), `StreetDressing` (Tools > NoRegRats > Dress Level1 Street: street prefabs if missing, and Level1's first section dressed with them if not already), `PunchSetup` (Tools > NoRegRats > Set Up Punching: PlayerPunch on the Player instead of the old shooter, the Rat King's stop distance), `MenuSetup` (Tools > NoRegRats > Set Up Menus: the drawn title / pause / won / lost screens, the title's Controls button and Controls screen, the key boxes in the controls windows, the full-screen lives count and the lives count under the hearts, the hearts made 1.6x bigger (removing the old "Lives: 3" label), the HUD pause button (and removes the old corner controls card), replacing the old plain menus if the drawn ones aren't there and the old fixed picture of the controls with key boxes, and rebuilding controls windows in an older layout (one key box per control, or the arrow between the keys and the word) as they are now), `SubwaySetup` (Tools > NoRegRats > Build Subway Station: subway prefabs if missing, and the station added between the street and the sewers if not there yet, moving everything after it right by 56), `EnemyAttackSetup` (Tools > NoRegRats > Set Up Enemy Attacks: RatFighter on Rat1 and Rat3 with their frames and attack settings if it isn't there, and their standing frames), `CheckpointSetup` (Tools > NoRegRats > Set Up Checkpoints: the Checkpoint prefab if missing, the four checkpoints under Level1's `Level/Checkpoints` if not there yet, the Checkpoint sound), `AlphabetSetup` (makes `Assets/Art/UI/Alphabet/Alphabet.asset` from the glyph pictures; used by MenuSetup, StartWallSetup and DialogueSetup), `StartWallSetup` (Tools > NoRegRats > Build Start Wall: the brick wall with the painted controls at the start of the street if it isn't there, removes the old corner controls card, gives the menus' key boxes the drawn capitals, moves the first checkpoint sign past the hero's start), `DialogueSetup` (Tools > NoRegRats > Set Up Dialogue: the drawn speech bubbles on the HUD's `Speech` in place of the old plain one, the punctuation in the drawn alphabet, removes the old SUBWAY joke sign at the start (hidden behind the start wall) and its line, and adds Level1's two conversations if they aren't there yet: `Level/Subway/Cheese Rant` and the Rat King's under `Level/Arena/Boss Arena`; the lines are in its `RantLines` / `KingLines`), `SewerTurtleSetup` (Tools > NoRegRats > Add Sewer Turtle: the sewers' `Left Wall` widened to end at x 115.5, narrowing the empty floor at the bottom of the shaft, and the `Turtle` prefab (made if missing) standing there at x 116.75 if it isn't there yet) |
+| `Assets/Editor/` | Editor-only scripts. `ArtImportSettings` (first-import sprite settings for `Assets/Art/`), `HeroSetup` (Tools > NoRegRats > Set Up Hero Sprite: the hero frames' pivots and the HeroAnimator's idle, run, punch and hurt frames), `CombatSetup` (Tools > NoRegRats > Set Up Combat: sprite sizes, PaperBall and rat prefabs if missing (stats in its `RatTypes` table), the Player's combat components, the test rats), `MovementTestSetup` (Tools > NoRegRats > Set Up Push And Crouch Test), `Level1Builder` (Tools > NoRegRats > Build Level1: creates missing level-piece prefabs and builds Level1 only if it doesn't exist; never overwrites it), `BossArenaSetup` (Tools > NoRegRats > Set Up Boss Arena: boss prefabs if missing, and the fight added to Level1's arena if not there yet), `HudSetup` (Tools > NoRegRats > Set Up HUD: Level1's UI, EventSystem and the sewers goal trigger if not there yet), `PolishSetup` (Tools > NoRegRats > Set Up Effects And Audio: HeroEffects on the Player, "Effects" and "Audio" objects in both scenes if missing), `StreetDressing` (Tools > NoRegRats > Dress Level1 Street: street prefabs if missing, and Level1's first section dressed with them if not already), `PunchSetup` (Tools > NoRegRats > Set Up Punching: PlayerPunch on the Player instead of the old shooter, the Rat King's stop distance), `MenuSetup` (Tools > NoRegRats > Set Up Menus: the drawn title / pause / won / lost screens, the title's Controls button and Controls screen, the key boxes in the controls windows, the full-screen lives count and the lives count under the hearts, the hearts made 1.6x bigger (removing the old "Lives: 3" label), the HUD pause button (and removes the old corner controls card), replacing the old plain menus if the drawn ones aren't there and the old fixed picture of the controls with key boxes, and rebuilding controls windows in an older layout (one key box per control, the arrow between the keys and the word, or no Skate row) as they are now, the pause screen's stats strip, and the title's "Playtest data" link), `SubwaySetup` (Tools > NoRegRats > Build Subway Station: subway prefabs if missing, and the station added between the street and the sewers if not there yet, moving everything after it right by 56), `EnemyAttackSetup` (Tools > NoRegRats > Set Up Enemy Attacks: RatFighter on Rat1 and Rat3 with their frames and attack settings if it isn't there, and their standing frames), `CheckpointSetup` (Tools > NoRegRats > Set Up Checkpoints: the Checkpoint prefab if missing, the four checkpoints under Level1's `Level/Checkpoints` if not there yet, the Checkpoint sound), `AlphabetSetup` (makes `Assets/Art/UI/Alphabet/Alphabet.asset` from the glyph pictures; used by MenuSetup, StartWallSetup and DialogueSetup), `StartWallSetup` (Tools > NoRegRats > Build Start Wall: the brick wall with the painted controls at the start of the street if it isn't there, removes the old corner controls card, gives the menus' key boxes the drawn capitals, moves the first checkpoint sign past the hero's start), `DialogueSetup` (Tools > NoRegRats > Set Up Dialogue: the drawn speech bubbles on the HUD's `Speech` in place of the old plain one, the punctuation in the drawn alphabet, removes the old SUBWAY joke sign at the start (hidden behind the start wall) and its line, and adds Level1's two conversations if they aren't there yet: `Level/Subway/Cheese Rant` and the Rat King's under `Level/Arena/Boss Arena`; the lines are in its `RantLines` / `KingLines`), `SewerTurtleSetup` (Tools > NoRegRats > Add Sewer Turtle: the sewers' `Left Wall` widened to end at x 115.5, narrowing the empty floor at the bottom of the shaft, and the `Turtle` prefab (made if missing) standing there at x 116.75 if it isn't there yet), `ReskinSetup` (Tools > NoRegRats > Reskin Sewers And Station: import settings for `Assets/Art/Sewers/` and `Assets/Art/Subway/Background/`, the sewer prefabs if missing, and in Level1 each only if not there yet: the sewers' plank floor and the toxic water under it, the drawn tiles in place of the AC units and brick ledges, the crate, gas can and barrel, and the station's backdrop), `BuildTool` (Tools > NoRegRats > Build Windows: the Windows build and its zip, see "Building the game"), `RatKingSetup` (Tools > NoRegRats > Set Up Rat King Attacks: import settings for the King's frames, the drawn bin and the stomp dust (capped at 1024 / 512 px), the StompWave / StompDust / VomitBlob / VomitPuddle prefabs if missing, the RatKing prefab's frames, attacks, prompt pieces and 24 HP if it hasn't got its frames yet, the drawn bin on the Trash prefab, the Blocked and Roar sounds in both scenes, and Level1's arena camera spot lowered to y -15.8), `ItemSetup` (Tools > NoRegRats > Set Up Items: import settings for the item drawings, the Knuckles / Skateboard / Cheese prefabs and the Heart's sparkle if missing, the Player's `CheeseEater` and its `Visual/Skateboard`, and in Level1, each only if not there yet: the knuckles pit in the station, the toxic skateboard gap in the sewers, the five cheeses, the HUD's `Cheese Count`) |
 | `Assets/Settings/` | URP / 2D renderer assets, input actions (from the template) |
 
 ## Player
@@ -259,8 +268,20 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   the drawn fist (`drawnFist`) and plays Punch; a hit puffs where the fist meets what it hit and
   plays Hit with a tiny camera shake. The hit box reaches past the drawn fist so the Rat King can
   be hit from where he stops. It uses an
-  overlap check, so rats, which pass through the hero, are hit too. Brass knuckles (later) are
-  meant to raise `damage`.
+  overlap check, so rats, which pass through the hero, are hit too. With the brass knuckles
+  (`GameSession.HasKnuckles`) a punch takes `damage` + `knucklesBonus` (1 + 1 = 2; `Damage`).
+- Skateboard dash (`PlayerMovement`, once `GameSession.HasSkateboard`): Skate dashes straight
+  ahead at `dashSpeed` (20) for `dashTime` (0.3 s: 6 units) with no gravity; on the ground any
+  time, in the air once per jump; `dashCooldown` (0.5 s) after each; not while crouching; a
+  knockback cuts it short. `IsDashing`, `Dashed` event. `HeroAnimator` shows the in-air drawing
+  stretched long and low (`dashScale`) with the drawn board under the feet (`skateboard`, the
+  `Visual/Skateboard` child, only on while dashing); `HeroEffects` adds a whoosh, a scrape and a
+  dust trail. The jump (4.5 across) plus an air dash (6) clears the sewers' 7-unit gap; neither
+  alone does.
+- `CheeseEater` (on the Player): Eat eats one carried cheese (`GameSession.Cheese`, up to
+  `GameSession.MaxCheese` 3) to heal `heal` (1) heart, with crumbs and the Heart chime. With full
+  hearts (or no cheese) nothing is eaten: the Blocked thud and the cheese count shakes
+  (`CheeseEater.Refused`). `Eat()` does the same from code.
 - `PlayerHealth` reacts to the hero's `Health` (3 hearts, 1 s invulnerability): knockback through
   `PlayerMovement.Knockback` (input ignored meanwhile), and on death the controls stop and
   `GameSession.RecordDeath()` takes one of the run's 3 lives. With lives left,
@@ -269,7 +290,7 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   (see "Checkpoints" under Level1) with full hearts, and every rat and the Rat King come back at
   full HP. With none left, `GameSession.Lose()` raises
   `GameLost` and the You Lost screen shows. Only `GameSession` survives a reload (the conversations already played, lives, death
-  count, `HasHeart`, `Checkpoint`); with the Heart, `PlayerHealth` adds `heartBonus` to max hearts on start.
+  count, `HasHeart`, `Checkpoint`, the items: `HasKnuckles`, `HasSkateboard`, `Cheese` and which pickups were taken); with the Heart, `PlayerHealth` adds `heartBonus` to max hearts on start.
   `GameSession.StartNewRun()` clears it for a fresh run.
   `DamageFlash` tints the hero red and blinks it while invulnerable and after dying, so the last
   hit looks like any other: on death `PlayerMovement.InputLocked` only ignores the controls, and
@@ -294,15 +315,23 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   hydrant, Plain rat → chunk with pipe (x 54, 3.0) → "SUBWAY" hole x 62–66 down into the station
   → fire extinguisher (x 70), wet-floor sign (72.5), Plain rat → recycling bins (x 82, top -6.5)
   → double tiles (x 86.5 at -5, x 91 at -3 with an extinguisher) → phone booth (x 96, top -5.35,
-  jumped over), Red-cap → single tile (x 101, -4.5) → triple tile (x 106.5, -5) → Rat3 →
-  wet-floor sign, bins → "SEWERS" shaft x 118–122 (at its bottom, to the left: the sewers' left wall, x 110–115.5, and the turtle at x 116.75, an easter egg) → Rat3 → Rat1 (`Rat Thug`, x 134) → crouch gap under pipes at
-  x 140–146 (1.4 high) → AC-unit steps → Rat3 on a brick ledge → Gun rat (`Rat Gunner`, x 163) → arena x 168–190, y -20 to
+  jumped over), Red-cap (moved to x 93) → the knuckles pit (built by `ItemSetup`): the floor is cut
+  from x 98.3 to 109.85, 4 deep (`Pit Bottom` at -12, deeper than a jump), crossed on three tiles
+  (single x 100.9 at -6.8, single x 104 at -5.2, triple x 107.6 at -6.2, the knuckles on the
+  triple); a fall lands in the pit, and `Pit Step` (x 98.3–99.8, top -10.2) climbs back out at the
+  start, no damage; the floor drawings over the pit are switched off and one put back right of it
+  → Rat3 (moved to x 110.8, guarding the far edge) → wet-floor sign, bins → "SEWERS" shaft x 118–122 (at its bottom, to the left: the sewers' left wall, x 110–115.5, and the turtle at x 116.75, an easter egg) → the skateboard (x 122.6) → the toxic gap x 124–131
+  (the sewer `Floor` is cut there; `Toxic Water`, the drawn strip from Level3's art; `Toxic Pit`, a
+  trigger with `ToxicPit`: falling in costs a heart and puts the hero back on the side they jumped
+  from, `Left Edge` / `Right Edge`; a rat knocked in is gone; `Gap Bottom` catches anything below)
+  → Rat3 → Rat1 (`Rat Thug`, x 134) → crouch gap under pipes at
+  x 140–146 (1.4 high; the low brick ledge that stood in the gap is now at x 137.5) → AC-unit steps → Rat3 on a brick ledge → Gun rat (`Rat Gunner`, x 163) → arena x 168–190, y -20 to
   -10 → exit hole at the bottom of the arena's right wall (x 190–192, y -20 to -16) behind the
   exit grate, with the `LevelExit` trigger in it.
 - Boss fight (`Level/Arena/Boss Arena`, `BossArena`): its trigger covers the arena floor past the
   entrance. On entry the `Entrance Gate` drops (`SlidingGate.Close`), the camera locks on
   `Camera Spot`; the first time in a run the Rat King's conversation plays first (see
-  "Dialogue"); then the `Rat King` starts and `HUD`'s `BossHealthBar` shows. Beating him drops the
+  "Dialogue"); then the `Rat King` starts and `HUD`'s `BossHealthBar` shows, with a notch at his phase line that lights up when phase 2 starts (`SetNotch`, `Flash`). `Camera Spot` is at y -15.8, so the floor sits above the boss bar (`RatKingSetup` lowered it). Beating him drops the
   Heart; taking it (`HeartPickup.Collected`) opens the `Exit Grate` and unlocks the camera;
   walking out through `LevelExit` calls `GameSession.Win()` (raises `GameSession.GameWon`) and
   stops the controls. After a death with the Heart already taken, the King stays gone and the
@@ -339,6 +368,15 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   while the hero falls fast (`fallLookDown`), stays inside `bounds` (Level1: x -6..192,
   y -24..14), and `LockTo(center)` / `Unlock()` hold it on a spot (for the arena). There is no
   look-ahead (it swung the view on every turn).
+- The sewers (dressed by `ReskinSetup` in the artist's Level3 drawings, `Assets/Art/Sewers/`):
+  `Level/Sewers/Planks`, the plank slabs over the rock `Floor` (x 115.5–124 and 131–190, the
+  last of each stretch ending exactly at its end); `Toxic Water Under Floor`, the toxic water
+  strip along the bottom (x 110–124, 131–192); the drawn floating tiles in place of the old AC
+  units and brick ledges at the same tops (doubles at x 150 top -18.2 and x 154 top -16.2, triples
+  at x 137.5 top -17.6 and x 159.35 top -14.8 with its machete rat; the old pieces are switched
+  off, not deleted); a crate (x 157) and a gas can (x 155.8) on the floor before the high ledge,
+  and a barrel beside the turtle. The paper background still shows behind (no sewer backdrop
+  drawing yet).
 - Background: one tiled `GraphPaper` sprite with `ParallaxBackground` (drifts at 0.6 of the
   camera's movement, tint by depth: blue-grey subway, green-grey sewers). It must stay big
   enough to cover the view everywhere (110 x 44 units now; `SubwaySetup` moved it right by 11.2
@@ -346,13 +384,19 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   covers it at runtime with a white sky and the city's `Far`, `Mid` and `Near` layers (the two
   pictures side by side, loaded from `Resources`, so none of it is in the scene). Each layer has
   its own `parallax` (0.9, 0.75, 0.55), so the nearest slides fastest. The rock blocks hide the
-  city from underground, where the paper still shows.
+  city from underground. In the station, `Level/Subway Station/Backdrop` (`ParallaxLayers`, built
+  by `ReskinSetup` from the artist's `lvl2` drawings in `Assets/Art/Subway/Background/`) covers
+  the paper between the floor and the ceiling: the tiled wall (`Paper.png`, parallax 0.55), the
+  NOREGRATS graffiti on it (0.55), the train (0.45) and the tiled arches in front (0.3), as in the
+  artist's `opt2` mockup; each is where it was placed when the camera is at x 92 (`referenceX`).
 
 ## Combat and enemies
 
 - `Health` is shared by everything that can be hurt: `TakeDamage(amount, sourcePosition)`,
-  `Heal`, `SetMax`, `Restore`, and `Damaged` / `Died` / `Changed` events that other components
-  react to. Enemies use 0 invulnerability.
+  `Heal`, `SetMax`, `Restore`, `Kill`, and `Damaged` / `Died` / `Changed` / `Blocked` events that
+  other components react to. Enemies use 0 invulnerability. `Shielded` makes hits not land (they
+  raise `Blocked`; `PlayerPunch` then plays Blocked with a grey puff instead of a hit); `HoldAtZero`
+  keeps it alive at 0 (Current 0, `IsDead` false) until `Kill()` or a heal: both are for the Rat King.
 - `Projectile` needs a trigger collider and a Dynamic Rigidbody2D with gravity 0. It ignores its
   owner and other triggers, damages the first `Health` it touches and despawns on any solid hit.
 - `RatEnemy` patrols at `walkSpeed`, turning at walls, ledges and `patrolRange`. If the wall or
@@ -381,25 +425,59 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
 - `Rat1` (was `Rat_Thug`; replaced the plain and red-cap rats everywhere; the chain is its necklace, so it fights by hand) is a `RatEnemy` (3 HP, bite 1, speed 1.8) with a `RatAnimator` and a `RatFighter`: a claw swipe, `reach` 0.75, 1 heart, wind-up 0.35 s (`Rat1_Anim_2..5`, the claw raised), strike `Rat1_Anim_6..7`; mixes Strike 3 / DoubleStrike 2 / LungeStrike 2; notices the hero within 3. It stands in `Rat1_Standing` while walking and shows `Rat1_Hit` when hit. The drawing faces left, so the sprite has `flipX` on (RatEnemy mirrors the `Visual` child for the walking direction).
 - `Rat3` (the jacket rat; replaced `Rat_Jacket`, whose prefab is now unused, as did `Rat_Plain`/`Rat_RedCap`) is a `RatEnemy` (4 HP, bite 2, speed 1.3: the old jacket rat's stats) with a `RatAnimator` and a `RatFighter`: an overhead machete slash with twice the swipe's reach (`reach` 1.6), 2 hearts, wind-up 0.45 s (`Rat3_Anim_1..3`, raising the machete), strike `Rat3_Anim_4..5`; mixes Strike 3 / DoubleStrike 2 / LungeStrike 2 / Feint 1.5; notices the hero within 4. Stands in `Rat3_Standing`. Art in `Rats/Rat3/`, faces left like Rat1.
 - `Rat_Gunner` (Rat2) is a `RatShooter` (3 HP, bite 2, bullet 2 hearts): it faces the hero, and when the hero is within `sightRange` (11), within `sightHeight` (2.5) of its height and not behind a wall, raises the gun for `aimTime` (0.5 s, the warning) and fires `EnemyBullet`s (second shoot frame, `Sfx.Gunshot`), recoils, then waits `fireInterval` (1.8 s) give or take `intervalJitter` (30%). Each attack is picked by weight: a single low shot (`singleWeight` 3; the bullet flies 1 unit up: jump it), a burst of `burstCount` (3) shots `burstGap` (0.16 s) apart (`burstWeight` 2), or a high shot (`highWeight` 2): the drawing tilts up `highShotTilt` (14°) during the aim as the warning and the bullet flies `highShotLift` (0.5) higher, over a crouching hero (whose top is 1.2 up) and into a standing one: crouch under it. While the hero is within `backOffRange` (2.5) it backs away at `backOffSpeed` before it shoots again (never off a ledge or into a wall; cornered, it shoots anyway). A punch cancels the shot and staggers it. The bullet hurts only the hero, passes through rats and the King, and vanishes on walls or after its range. Tune everything in the Inspector.
-- `RatKing` idles until `StartFight()`, then walks toward the hero, stopping `stopDistance` (1.7)
-  away, just short of his bite, so the hero has to step in to punch him. Every `throwInterval` (2 s) he
-  stops, squashes for `windUpTime` (the telegraph) and throws a `TrashProjectile` on an arc that
-  lands on the hero (higher arcs for far throws). Trash flies through platforms, only hurts the
-  hero (1 heart), and vanishes just below the hero's height if it misses. Bite through
-  `ContactDamage` (2). On death: shrink-and-fade, the Heart drops, `Defeated` is raised, and any
-  trash still in the air puffs away (`TrashProjectile.PuffAll`), so nothing can hurt the hero
-  during the escape.
-  The sketch faces left, so `artFacesRight` is off.
+- `RatKing` (drawings in `Assets/Art/Rats/RatKing/`: `Stomp_01..10`, `Bin_01..08`, `ThrowUp_01..17`,
+  the artist's animations cropped and scaled so the standing drawing that starts each one is 900 px
+  = 3 units at 300 px per unit, pivots at his feet; and `TrashBin.png`; set up by `RatKingSetup`,
+  Tools > NoRegRats > Set Up Rat King Attacks) idles until `StartFight()`. 24 HP in two phases of
+  `phaseHealth` (12). He walks toward the hero (stopping `stopDistance`, 1.7, away, just short of
+  his bite, so the hero has to step in to punch), and after each rest (`restTime` 2 s) faces the
+  hero and picks an attack by weight (`phase1Weights` bin 3 / stomp 2; `phase2Weights` bin 2 /
+  stomp 2 / vomit 2), each played through its drawings (`frameTime` 0.09 s), which are the warning:
+  - Bin throw (`binFrames`): the bin leaves his hand on `binReleaseFrame` as a `TrashProjectile` on
+    an arc that lands on the hero (higher arcs for far throws). It flies through platforms, only
+    hurts the hero (1 heart), and vanishes just below the hero's height if it misses.
+  - Stomp (`stompFrames`): the raised foot holds three frames long (the warning), then on
+    `stompImpactFrame` the dust cloud bursts (`StompDust`, the artist's 6 frames) with a shake, and
+    two `StompWave`s run left and right along the floor (7 u/s, 14 units or to a wall): each hurts
+    the hero once (1 heart) if their feet are within `height` (0.7) of the floor as it passes, so
+    jumping clears it.
+  - Throw up, phase 2 only (`vomitFrames`, the head goes back and then the mouth opens): from
+    `vomitSpitFrame` `blobCount` (3) `VomitBlob`s arc to land `blobSpread` apart around the hero;
+    one that lands on the hero hurts (1), and each leaves a `VomitPuddle` that hurts while stood in
+    (1 heart; the hero's invulnerability makes that once a second) for 3 s.
+  Phase 2 rests `phase2RestScale` (0.7) as long and walks `phase2WalkScale` (1.3) as fast. At the
+  phase line he roars for `roarTime` (1.5 s): staggers back, loops the open-mouthed drawings
+  (`roarFrames`), Roar sound, big shake and puff, everything he threw puffs away, the bar flashes
+  (`PhaseTwo` event); meanwhile he is `Shielded` (punches are blocked). At 0 he doesn't die
+  (`HoldAtZero`): he is tired, slumped and panting (no bite), with the punch key (the player's own,
+  in the drawn key box and capitals) bobbing over him and a yellow bar under it running out over
+  `finishWindow` (3 s). A punch that lands then is the finishing blow: slow motion (`slowMotion`,
+  0.2 for 0.6 real seconds), `Health.Kill()`, his explosion. Too late, and he gets up roaring
+  (`getUpTime`, shielded) with `comebackHealth` (6) and phase 2 goes on. A death in the fight
+  restarts him at phase 1 (the level reloads). Bite through `ContactDamage` (2). On death:
+  shrink-and-fade, the Heart drops, `Defeated` is raised, and anything he threw puffs away
+  (`TrashProjectile.PuffAll`, `StompWave.ClearAll`, `VomitBlob.ClearAll`), so nothing can hurt the
+  hero during the escape. The drawings face left, so `artFacesRight` is off.
 - `HeartPickup` (trigger): `PlayerHealth.GainHeart()` (+1 max heart, refilled),
-  `GameSession.HasHeart = true`, raises the static `Collected` event.
+  `GameSession.HasHeart = true`, raises the static `Collected` event. It has the drawn sparkle
+  behind it (`Sparkle`) like the items.
+- `ItemPickup` (trigger; `Knuckles`, `Skateboard`, `Cheese` prefabs): the drawing (`Art` child)
+  bobs in front of the artist's sparkle (`Sparkle`: two drawings swapped, turning and pulsing).
+  Walking in takes it (`GameSession.TakeKnuckles` / `TakeSkateboard` / `TakeCheese`), with the
+  Heart chime, a puff and a line in the speech bubble over the hero saying what it does and which
+  key uses it (the player's own key). Each has an `id`; a taken one stays gone after a death
+  (`GameSession.WasTaken`). Cheese is left lying (with "My pockets are full of cheese.") when the
+  hero carries 3. Level1's five cheeses (under `Level/Cheese`): street x 8.5 and on the double
+  chunk (x 27.5), station x 79.2 and on the upper double tile (x 90.6, the side reward), sewers on
+  the second AC unit (x 154).
 
 ## UI
 
 - Level1's `HUD` canvas (screen-space overlay, scales from 1920 x 1080; built by `HudSetup`):
   `Hearts` (top left, `HeartsDisplay`: one icon per max heart, "+1 heart!" when the max rises;
-  the whole group is scaled 1.6x by `MenuSetup`), `Lives Count` under the hearts ("×" and the number of lives
+  the whole group is scaled 1.6x by `MenuSetup`), `Lives Count` and `Cheese Count` (`CheeseDisplay`: the drawn cheese, "×" and the number carried; hidden with none; pops on a change, shakes when Eat does nothing; built by `ItemSetup`) under the hearts (the lives one: "×" and the number of lives
   left, made from the lives screen's drawings, red on the last life; kept up to date by
-  `LivesScreen`; the "+1 heart!" popup sits under it),
+  `LivesScreen`; the "+1 heart!" popup sits under them; the hearts are the artist's drawn heart, `HeartFull.png`, and the same drawing greyed and faded, `HeartEmpty.png`),
   `Goal` (top centre, `GoalText`), `Boss Bar` (bottom centre, `BossHealthBar`), `Speech`
   (`SpeechBubble`, see "Dialogue"), and the
   `Title Menu`, `Pause Menu`, `Win Screen`, `Lose Screen` panels (components on the HUD root),
@@ -460,9 +538,9 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   closes it.
 - Changing keys (`KeyBindings`, `KeyButton`, `ControlsSheet`): the controls window (title's
   Controls screen and beside the pause menu) has a row per control (Run left, Run right, Jump,
-  Crouch, Punch, Pause), read like a settings list: the artist's drawn word on the left ("Run" followed by LEFT / RIGHT in the drawn capitals for the two Run rows; no arrows), then
+  Crouch, Punch, Skate, Eat, Pause), read like a settings list: the artist's drawn word on the left ("Run" followed by LEFT / RIGHT in the drawn capitals for the two Run rows; SKATE and EAT written whole in the drawn capitals, as there are no drawn words for them; no arrows), then
   with two drawn key boxes: the first key and the second (A / Left, D / Right, Space / Up,
-  S / Down, K / R Ctrl, Esc / P by default). `KeyButton`'s `slot` says which key a box shows.
+  S / Down, K / R Ctrl, L Shift / R Shift, E / "/", Esc / P by default). `ControlsSheet` orders its keyboard navigation by the rows' heights on screen, not the `Control` list (Skate and Eat were added at its end, as key boxes save it by number). `KeyButton`'s `slot` says which key a box shows.
   Clicking a box (or Enter / Space on it) shows "?" and "Press a key"; the next keyboard key
   becomes that key. Esc cancels (for the Pause keys, which may be set to Esc, a click cancels
   instead). A key that another control, or the other slot, already has swaps the two. Reset puts
@@ -499,7 +577,11 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   digits, "×" and the strike are built from strokes on the artist's controls sheet (no drawn
   digits exist yet), as white ink tinted in Unity; the hero is `Hero_Idle`.
 - Pause (`PauseMenu`, the pause key or the HUD button): Continue, Restart, Quit (to the title),
-  with the controls window (keys can be changed there) beside it. The music holds while paused
+  with the controls window (keys can be changed there) beside it, and the stats strip across the
+  top (`PauseStats`, `Pause Menu/Stats`, added by `MenuSetup`): the artist's ATK, HP and ITEMS
+  labels (`Assets/Art/UI/Menus/Stats/`) with the punch damage (2 with the knuckles), hearts now /
+  most, and the items carried (knuckles, skateboard, cheese "xN", or NONE) in the drawn capitals,
+  on paper inside the drawn box frame. The music holds while paused
   and carries on from the same spot on Continue (`Music.SetPaused`). You Won (`WinScreen`): time, deaths and hearts left written next to
   the drawn labels, Play Again, Quit (to the title). You Lost (`LoseScreen`, after the last life):
   Restart, Quit (to the title).
@@ -510,6 +592,30 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   `HudSetup` picks the first one there for UI it creates. Existing Text components keep their
   font, so after adding one, set it on the HUD's Text components (or select them all and change
   it at once).
+
+## Analytics
+
+- `RunLog` (static, no scene object; a hidden "Run Log" object follows the hero across reloads)
+  writes one JSON file per run to `Analytics/` in the game's save folder
+  (`Application.persistentDataPath`; on Windows `%USERPROFILE%\AppData\LocalLow\Rob\NoRegRats\Analytics`;
+  play in the Unity editor writes to `Analytics (Editor)` instead, so tests never mix with players'
+  runs). A run starts with `GameSession.StartNewRun` (Start, Restart, Play Again) and ends with
+  You Won (`won`), You Lost (`lost`), starting over or closing the game (`quit`); runs with under 2 s
+  of play are not saved. It holds: the outcome, run time, deaths (time, position, part of the level,
+  and the cause: the last thing that hurt the hero, set by `RunLog.Hit` in every damage source:
+  rat bites and attacks by name, the gun rat's bullet, the Rat King's bin / stomp / vomit, the toxic
+  water), checkpoints and items reached and when, cheese eaten, seconds spent in each part (Street
+  above y -1, Station above -9.5, Sewers, Arena past x 168; title and menus don't count) and the Rat
+  King fight (reached, fights started, phase 2, times tired, finishing blows missed, beaten). Saved
+  after each death and checkpoint and at the end, so a crash loses little. Nothing is sent anywhere.
+- The title's "Playtest data" link (bottom-left, mouse only; `AnalyticsFolderLink`, added by
+  `MenuSetup`) opens that folder.
+- `Analytics/MakeReport.ps1`: collect the folders from every machine into one folder, then
+  `powershell -ExecutionPolicy Bypass -File Analytics\MakeReport.ps1 -Folder <that folder>` (no
+  `-Folder`: this machine's game folder). It writes `NoRegRats_Analytics_Report.html` there:
+  outcome and run-time cards, how far players got, deaths by part and by cause, time per part,
+  items taken, the Rat King numbers, and a table of every run. `Analytics/Survey.md` has the six
+  showcase survey questions to go with it in the analytics document.
 
 ## Effects and audio
 
@@ -523,7 +629,7 @@ a tilt). The Checkpoint sound is the Heart's chime for now.
   turned up or down in one place.
 - `Sfx.Play(Sfx.Sound.X)` (scene object "Audio/Sound Effects"): Jump, Land, Step, Punch (a punch
   that hits nothing), Hit (a punch that lands), RatPoof, Hurt, KingThrow, KingDefeated, Heart,
-  Gate, Click (menu buttons), Gunshot (for the shooting rat, `RatShooter`), Push (the scrape every 0.45 s while a box or bin is pushed, from `PushableBox`), Checkpoint (a checkpoint reached; for now the Heart's chime). Rat attacks use Punch for their swing. Sounds are saved by number in the scenes, so new ones go at the end
+  Gate, Click (menu buttons), Gunshot (for the shooting rat, `RatShooter`), Push (the scrape every 0.45 s while a box or bin is pushed, from `PushableBox`), Checkpoint (a checkpoint reached; for now the Heart's chime), Blocked (a punch on the shielded Rat King; Land pitched down), Roar (the Rat King between phases and getting up; KingDefeated pitched down). Each entry has its own `pitch` (0 = 1) on top of the random one. Rat attacks use Punch for their swing. Sounds are saved by number in the scenes, so new ones go at the end
   of the list (Punch was Shoot). Each sound has
   a clip list (a random one plays, slightly random pitch) and a volume in the Inspector; empty
   lists are silent. `Music` ("Audio/Music", one AudioSource, so only one track plays at a time)
