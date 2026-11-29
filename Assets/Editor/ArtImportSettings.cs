@@ -40,5 +40,15 @@ namespace NoRegRats
             settings.spriteMeshType = SpriteMeshType.Tight;
             importer.SetTextureSettings(settings);
         }
+
+        // Unity can only compress a picture whose width and height (after any shrinking to its
+        // max size) are multiples of 4; any other size is kept uncompressed, four times the memory.
+        void OnPostprocessTexture(Texture2D texture)
+        {
+            if (!assetPath.StartsWith(ArtFolder))
+                return;
+            if (texture.width % 4 != 0 || texture.height % 4 != 0)
+                Debug.LogWarning($"{assetPath} is {texture.width} x {texture.height} after import: not multiples of 4, so it can't be compressed and takes four times the memory. Add transparent pixels to make both sizes multiples of 4 (CLAUDE.md, \"Replacing art\").");
+        }
     }
 }
