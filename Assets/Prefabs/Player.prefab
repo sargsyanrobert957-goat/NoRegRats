@@ -30,7 +30,8 @@ Transform:
   m_LocalPosition: {x: 0, y: -0.9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5778352575193299519}
   m_Father: {fileID: 7442610497881513866}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7956010861900077025
@@ -123,6 +124,8 @@ MonoBehaviour:
   breathAmount: 0.015
   breathSpeed: 2.5
   crouchScale: {x: 1.12, y: 0.66}
+  dashScale: {x: 1.22, y: 0.86}
+  skateboard: {fileID: 9214723338691046889}
   riseScale: {x: 0.94, y: 1.08}
   fallScale: {x: 1.03, y: 0.97}
   takeOffScale: {x: 0.85, y: 1.2}
@@ -156,6 +159,7 @@ GameObject:
   - component: {fileID: 3329337841967838822}
   - component: {fileID: 2491368619966341542}
   - component: {fileID: 121734702440828792}
+  - component: {fileID: 7792227036195081770}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -270,6 +274,9 @@ MonoBehaviour:
   crouchSpeed: 2
   crouchHeight: 1.2
   pushReach: 0.05
+  dashSpeed: 20
+  dashTime: 0.3
+  dashCooldown: 0.5
   maxGroundAngle: 50
 --- !u!114 &7872510935903773563
 MonoBehaviour:
@@ -350,6 +357,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.PlayerPunch
   damage: 1
+  knucklesBonus: 1
   cooldown: 0.3
   reach: 0.9
   height: 1.1
@@ -357,9 +365,116 @@ MonoBehaviour:
   drawnFist: {x: 0.36, y: 1.05}
   hitShake: 0.06
   puffColor: {r: 0.95, g: 0.94, b: 0.9, a: 0.95}
+  blockedPuffColor: {r: 0.45, g: 0.45, b: 0.48, a: 0.9}
   heroAnimator: {fileID: 6558260859440955381}
   comboLength: 3
   comboGap: 0.6
   recoveryTime: 0.7
   finisherKnockback: 1.8
   finisherShake: 0.12
+--- !u!114 &7792227036195081770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4010168851994285444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 621860c8e73b04c4985833b538ad61b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.CheeseEater
+  heal: 1
+  crumbColor: {r: 1, g: 0.82, b: 0.35, a: 0.95}
+--- !u!1 &7874732762199664149
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5778352575193299519}
+  - component: {fileID: 9214723338691046889}
+  m_Layer: 0
+  m_Name: Skateboard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5778352575193299519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874732762199664149}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0.13917312, w: 0.9902681}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 602943281197013113}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &9214723338691046889
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874732762199664149}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 11
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 37f8d3c8fc7a2964e9d5410e57ad23ad, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.48299998, y: 0.42}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []

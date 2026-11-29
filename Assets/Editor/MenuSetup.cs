@@ -48,18 +48,23 @@ namespace NoRegRats
             (KeyBindings.Control.Jump, "Jump", null),
             (KeyBindings.Control.Crouch, "Crouch", null),
             (KeyBindings.Control.Punch, "Punch", null),
+            // No drawn words for these yet: written in the drawn capitals instead.
+            (KeyBindings.Control.Skate, null, "Skate"),
+            (KeyBindings.Control.Eat, null, "Eat"),
             (KeyBindings.Control.Pause, "Pause", null),
         };
-        const float RowTop = 170f;
-        const float RowStep = 158f;
+        const float RowTop = 150f;
+        const float RowStep = 120f;
         const float WordLeft = 190f;
         const float KeyRight = 1430f;
-        const float KeyHeight = 130f;
+        const float KeyHeight = 106f;
         const float KeyGap = 24f;
-        const float WordScale = 0.5f;
+        const float WordScale = 0.42f;
+        // A whole word written in the drawn capitals (no drawn word for it), about as tall as the drawn words.
+        const float WordCapHeight = 58f;
         const float DetailCapHeight = 50f;
         const float DetailGap = 26f;
-        const float PromptY = 1115f;
+        const float PromptY = 1130f;
         const float ResetY = 1278f;
         const float SmallButtonScale = 0.42f;
         // Key.png's frame, kept unstretched when a key box widens (left, bottom, right, top).
@@ -136,8 +141,11 @@ namespace NoRegRats
             var popup = (RectTransform)hearts.Find("Bonus Popup");
             if (popup != null)
             {
-                // Its top at LivesCountTop + LivesCountHeight + 15 below the canvas top, under the count.
-                popup.anchoredPosition = new Vector2(0f, -(LivesCountTop + LivesCountHeight + 15f - HeartsTop) / HeartsScale);
+                // Its top 15 below the lives count, or below the cheese count under it (ItemSetup).
+                float under = LivesCountTop + LivesCountHeight + 15f;
+                if (hud.Find("Cheese Count") != null)
+                    under += LivesCountHeight + 10f;
+                popup.anchoredPosition = new Vector2(0f, -(under - HeartsTop) / HeartsScale);
                 popup.localScale = Vector3.one * (1.2f / HeartsScale);
             }
         }
@@ -327,7 +335,8 @@ namespace NoRegRats
             foreach ((string path, float scale) in new[] { ("Title Menu/Controls Screen/Window", WindowScale), ("Pause Menu/Controls", PauseWindowScale) })
             {
                 Transform window = hud.Find(path);
-                if (window != null && (oneKey || window.Find("Keys/Arrow") != null))
+                bool noSkate = window != null && !window.GetComponentsInChildren<KeyButton>(true).Any(key => key.Control == KeyBindings.Control.Skate);
+                if (window != null && (oneKey || noSkate || window.Find("Keys/Arrow") != null))
                     RebuildRows(window, scale);
             }
         }
@@ -436,18 +445,25 @@ namespace NoRegRats
                     }
                     rightBox = box;
                 }
-                Sprite wordArt = Art("Controls/" + word);
-                Vector2 wordSize = wordArt.rect.size * WordScale;
-                // A little high, as the words' tails (J, P) hang below the line.
-                AtCentre(word, sheet, wordArt, new Vector2(WordLeft + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                Vector2 wordSize = Vector2.zero;
+                if (word != null)
+                {
+                    Sprite wordArt = Art("Controls/" + word);
+                    wordSize = wordArt.rect.size * WordScale;
+                    // A little high, as the words' tails (J, P) hang below the line.
+                    AtCentre(word, sheet, wordArt, new Vector2(WordLeft + wordSize.x * 0.5f, y - wordSize.y * 0.05f), WordScale, s);
+                }
                 if (detail != null)
                 {
-                    // "Left" / "Right" after "Run", in the drawn capitals, written once here.
-                    RectTransform line = Rect("Direction", sheet, new Vector2(0f, 1f), new Vector2((WordLeft + wordSize.x + DetailGap) * s, -y * s), new Vector2(400f * s, DetailCapHeight * 2f * s), new Vector2(0f, 0.5f));
+                    // "Left" / "Right" after "Run", or the whole word when there's no drawn one, in
+                    // the drawn capitals, written once here.
+                    float left = word != null ? WordLeft + wordSize.x + DetailGap : WordLeft;
+                    float cap = word != null ? DetailCapHeight : WordCapHeight;
+                    RectTransform line = Rect(word != null ? "Direction" : detail, sheet, new Vector2(0f, 1f), new Vector2(left * s, -y * s), new Vector2(500f * s, cap * 2f * s), new Vector2(0f, 0.5f));
                     var drawn = line.gameObject.AddComponent<DrawnText>();
                     var so = new SerializedObject(drawn);
                     so.FindProperty("alphabet").objectReferenceValue = alphabet;
-                    so.FindProperty("capHeight").floatValue = DetailCapHeight * s;
+                    so.FindProperty("capHeight").floatValue = cap * s;
                     so.FindProperty("color").colorValue = Ink;
                     so.FindProperty("alignment").enumValueIndex = (int)DrawnText.Align.Left;
                     so.ApplyModifiedPropertiesWithoutUndo();

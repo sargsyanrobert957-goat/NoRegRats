@@ -15,8 +15,13 @@ namespace NoRegRats
     [RequireComponent(typeof(PlayerMovement))]
     public class PlayerPunch : MonoBehaviour
     {
+        /// <summary>Hit points one punch takes: more with the brass knuckles.</summary>
+        public int Damage => damage + (GameSession.HasKnuckles ? knucklesBonus : 0);
+
         [Tooltip("Hit points taken per punch.")]
         [SerializeField] int damage = 1;
+        [Tooltip("Added to the damage once the brass knuckles are taken.")]
+        [SerializeField] int knucklesBonus = 1;
         [Tooltip("Seconds between punches.")]
         [SerializeField] float cooldown = 0.3f;
         [Tooltip("How far the punch reaches past the front of the hero's collider, in world units.")]
@@ -107,7 +112,7 @@ namespace NoRegRats
                 if (hit.TryGetComponent(out Health health) && health != ownHealth && health.Shielded && !health.IsDead)
                 {
                     // The shielded Rat King: the punch doesn't count, and sounds and looks like it.
-                    health.TakeDamage(damage, bounds.center);
+                    health.TakeDamage(Damage, bounds.center);
                     if (!blocked && struck.Count == 0)
                         impact = other.ClosestPoint(knuckles);
                     blocked = true;
@@ -115,7 +120,7 @@ namespace NoRegRats
                 }
                 if (hit.TryGetComponent(out health) && health != ownHealth && struck.Add(health))
                 {
-                    health.TakeDamage(damage, bounds.center);
+                    health.TakeDamage(Damage, bounds.center);
                     // The finisher sends it further than the knockback it just gave itself.
                     Rigidbody2D target = other.attachedRigidbody;
                     if (finisher && target != null && target.simulated && !health.IsDead)

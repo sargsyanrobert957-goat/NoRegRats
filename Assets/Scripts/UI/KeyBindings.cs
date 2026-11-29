@@ -12,7 +12,9 @@ namespace NoRegRats
     /// </summary>
     public static class KeyBindings
     {
-        public enum Control { RunLeft, RunRight, Jump, Crouch, Punch, Pause }
+        // Saved by number on the key boxes, so new controls go at the end.
+        // Saved by number on the key boxes, so new controls go at the end.
+        public enum Control { RunLeft, RunRight, Jump, Crouch, Punch, Pause, Skate, Eat }
 
         /// <summary>Keys per control: the keyboard bindings each action has in the input actions asset, in order.</summary>
         public const int SlotCount = 2;
@@ -187,6 +189,8 @@ namespace NoRegRats
                 Control.Jump => "Player/Jump",
                 Control.Crouch => "Player/Crouch",
                 Control.Punch => "Player/Attack",
+                Control.Skate => "Player/Skate",
+                Control.Eat => "Player/Eat",
                 _ => "UI/Pause",
             };
             string part = control == Control.RunLeft ? "left" : control == Control.RunRight ? "right" : null;
