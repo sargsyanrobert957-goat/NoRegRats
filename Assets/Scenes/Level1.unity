@@ -6652,16 +6652,25 @@ MonoBehaviour:
     side: -1
   lines:
   - speaker: JEREMY
-    text: THAT ARMENIAN KID IS EATING MY CHEESE,
+    text: THAT HAIRY ARMENIAN KID IS EATING MY CHEESE
     shout: 1
   - speaker: JEREMY
-    text: "oh wait\u2026 they are more into kebabs."
+    text: "oh wait\u2026"
     shout: 0
   - speaker: JEREMY
-    text: "THAT RAT IS EATING MY CHEESE. MY\u2026CHEESE\u2026"
+    text: They are more into kebabs
+    shout: 0
+  - speaker: JEREMY
+    text: THAT RAT IS EATING MY CHEESE
     shout: 1
   - speaker: JEREMY
-    text: "I\u2019M DONE WITH THIS FILTHY RATS STEALING EVERYTHING. IT\u2019S TIME FOR THEM TO PAY"
+    text: "MY\u2026"
+    shout: 1
+  - speaker: JEREMY
+    text: "...CHEESE\u2026"
+    shout: 1
+  - speaker: JEREMY
+    text: I'M DONE WITH THIS FILTHY RATS STEALING EVERYTHING. IT'S TIME FOR THEM TO PAY
     shout: 1
   minPageTime: 0.25
 --- !u!61 &453683252
@@ -10508,10 +10517,7 @@ MonoBehaviour:
     text: How many times do I have to tell them, do not let the pizza couriers into my space.
     shout: 0
   - speaker: RAT KING
-    text: Uhhhhh whatever. Leave the pizza and go away kid.
-    shout: 0
-  - speaker: RAT KING
-    text: "I hope you weren\u2019t hoping for payment."
+    text: Uhhhhh whatever. Amateurs
     shout: 0
   - speaker: JEREMY
     text: ARE YOU THE ONE STEALING MY CHEESE?
@@ -10526,17 +10532,20 @@ MonoBehaviour:
     text: "Cheese\u2026?"
     shout: 0
   - speaker: JEREMY
-    text: "Yeah, like a yellow thing with holes in it. You\u2019re a rat dude, isn't that like a delicacy for your kind?"
+    text: Yeah, like a yellow thing with holes in it. You're a rat dude, isn't that like a delicacy for your kind?
     shout: 0
   - speaker: RAT KING
-    text: "Get out of here before I turn you into one, I don\u2019t have time for this"
+    text: NOT ALL RATS EAT CHEESE YOU RACIST PIECE OF CRAP
+    shout: 1
+  - speaker: RAT KING
+    text: IN FACT I...
+    shout: 1
+  - speaker: RAT KING
+    text: Nevermind, just get out of here kid before I smack you in the face
     shout: 0
   - speaker: JEREMY
     text: NUH UH, I WILL MAKE YOU PAY FOR THIS
     shout: 1
-  - speaker: RAT KING
-    text: Bring it on kid
-    shout: 0
   minPageTime: 0.25
 --- !u!1 &665928958
 GameObject:
@@ -33192,7 +33201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.Music
   levelTrack: {fileID: 8300000, guid: 6a3dabfbdffec054a985913f62457783, type: 3}
-  bossTrack: {fileID: 8300000, guid: 5bdacde9dc1092249b7fdb5f75affbb3, type: 3}
+  bossTrack: {fileID: 8300000, guid: df452fa1ea8615f4485c345a590a3875, type: 3}
   menuTrack: {fileID: 8300000, guid: c4bfc380de6b1c74ea770a0bde20b650, type: 3}
   volume: 0.5
   fadeTime: 0.6
