@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace NoRegRats
 {
     /// <summary>
-    /// The title screen: Start, Continue, Controls and Exit. It shows on launch and after Quit from the
+    /// The title screen: Start (a new game: the story intro, then the run), Continue, Controls and Exit. It shows on launch and after Quit from the
     /// pause, win or lose screens, with the game frozen behind it. Continue is greyed out when there is
     /// no run to return to. Controls opens the controls screen over it (keys can be changed there);
     /// Return or the pause key closes it.
@@ -158,17 +158,19 @@ namespace NoRegRats
             panel.SetActive(false);
             GamePause.Unfreeze();
             GameSession.StartNewRun();
-            // Over a run in progress the level has to be put back to its start (the reload
-            // restarts the music too).
-            // (The lives screen then shows after the reload.)
+            // A new game opens with the story intro, then the lives screen. Over a run in
+            // progress the level has to be put back to its start first (the reload restarts the
+            // music too), and the intro plays after it.
             if (runInProgress)
             {
+                IntroComic.PlayAfterReload();
                 ScreenFader.ReloadScene();
             }
             else
             {
                 Music.ResumeGame();
-                LivesScreen.ShowNewRun();
+                if (!IntroComic.Play())
+                    LivesScreen.ShowNewRun();
             }
         }
 

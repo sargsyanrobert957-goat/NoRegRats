@@ -30,4 +30,12 @@ copyright-free music and sounds go in this project.
 | SFX/Push.ogg | SoundBits - Drag & Slide (GDC 2017), "Heavy MetalPipe Scraping on Concrete 01 03", half a second cut out |
 | SFX/Gunshot.ogg | Pole Position Production - FN Five-seveN 5.7x28mm (GDC 2016), first shot only |
 
+## Music Loops Mini Set, by Andrew Sitkov Music (free on the Unity Asset Store, royalty-free, Standard Unity Asset Store EULA) - https://assetstore.unity.com (search "Music Loops Mini Set")
+
+Only the pack's "Battle Music Loops" folder is in the project (the rest of the pack is not).
+
+| File | Source file |
+|---|---|
+| Music/Battle/BattleLoop1.ogg … BattleLoop5.ogg | Battle Music Loops / Battle Loop #1 … #5 (WAV, converted to OGG) |
+
 Clips were trimmed, faded and loudness-normalised, and converted to OGG.
