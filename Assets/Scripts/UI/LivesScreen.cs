@@ -71,11 +71,14 @@ namespace NoRegRats
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetOnLaunch() => shownLives = 0;
 
-        /// <summary>A run starting without a reload (Start on the title at launch).</summary>
-        public static void ShowNewRun()
+        /// <summary>A run starting without a reload (Start on the title at launch, the story intro's
+        /// end); false if there is no lives screen.</summary>
+        public static bool ShowNewRun()
         {
-            if (instance != null)
-                instance.Begin(0);
+            if (instance == null)
+                return false;
+            instance.Begin(0);
+            return true;
         }
 
         void Awake()
@@ -115,7 +118,8 @@ namespace NoRegRats
         IEnumerator Start()
         {
             yield return null;
-            if (TitleMenu.IsShowing || GameSession.HasLost)
+            // The story intro starts a new game itself, calling ShowNewRun when it's done.
+            if (TitleMenu.IsShowing || GameSession.HasLost || IntroComic.IsPlaying)
                 yield break;
             int before = shownLives > GameSession.Lives ? shownLives : 0;
             Begin(before);

@@ -23,13 +23,13 @@ namespace NoRegRats
         // In the sign's units, from its feet.
         static readonly Vector2 TickSpot = new Vector2(0f, 1.293f);
 
-        // Index, where the sign stands (on the floor), and the goal shown on respawning there.
-        static readonly (Vector2 spot, string goal)[] Spots =
+        // Where each sign stands (on the floor), in index order.
+        static readonly Vector2[] Spots =
         {
-            (new Vector2(0.8f, 0f), ""),                       // the street, where the run starts
-            (new Vector2(66.5f, -8f), ""),                     // the station, just past where you land
-            (new Vector2(121f, -20f), "Find the Rat King"),    // the bottom of the shaft into the sewers
-            (new Vector2(166f, -20f), "Find the Rat King"),    // just before the arena gate
+            new Vector2(0.8f, 0f),       // the street, where the run starts
+            new Vector2(66.5f, -8f),     // the station, just past where you land
+            new Vector2(121f, -20f),     // the bottom of the shaft into the sewers
+            new Vector2(166f, -20f),     // just before the arena gate
         };
 
         // In front of the backgrounds (the station's walls), behind props (2), rats (5) and the hero (10).
@@ -57,10 +57,9 @@ namespace NoRegRats
                 {
                     var checkpoint = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                     checkpoint.name = "Checkpoint " + i;
-                    checkpoint.transform.position = Spots[i].spot;
+                    checkpoint.transform.position = Spots[i];
                     var so = new SerializedObject(checkpoint.GetComponent<Checkpoint>());
                     so.FindProperty("index").intValue = i;
-                    so.FindProperty("respawnGoal").stringValue = Spots[i].goal;
                     so.ApplyModifiedPropertiesWithoutUndo();
                 }
             }

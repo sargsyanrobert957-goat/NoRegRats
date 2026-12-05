@@ -8,8 +8,8 @@ namespace NoRegRats
     /// in, the gate drops behind them and the camera locks onto the arena; the first time in a run the
     /// hero stops and the Rat King's conversation plays (the `intro`); then the Rat King starts, his
     /// health bar shows and the boss music begins. When he's beaten the
-    /// exit grate opens and the camera is freed (the Heart he drops is optional). The goal text
-    /// follows along. If the Heart was already taken earlier in the run, the exit is simply open.
+    /// exit grate opens and the camera is freed (the Heart he drops is optional). If the Heart was
+    /// already taken earlier in the run, the exit is simply open.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class BossArena : MonoBehaviour
@@ -21,13 +21,6 @@ namespace NoRegRats
         [Tooltip("Where the camera is held during the fight.")]
         [SerializeField] Transform cameraSpot;
         [SerializeField] BossHealthBar healthBar;
-
-        [Header("Goals")]
-        [SerializeField] GoalText goalText;
-        [SerializeField] string fightGoal = "Defeat the Rat King";
-        [SerializeField] string escapeGoal = "Escape through the grate!";
-        [Tooltip("Goal after dying with the Heart already taken.")]
-        [SerializeField] string returnGoal = "Get back to the arena and escape";
 
         [Header("Rat King's Conversation")]
         [Tooltip("Played before the fight the first time in a run; after a death the fight starts straight away.")]
@@ -43,7 +36,6 @@ namespace NoRegRats
             {
                 started = true;
                 exitGrate.Open();
-                goalText.Show(returnGoal);
             }
         }
 
@@ -99,7 +91,6 @@ namespace NoRegRats
             RunLog.BossStarted();
             healthBar.Show(king.Health);
             healthBar.SetNotch(king.PhaseLine);
-            goalText.Show(fightGoal);
             Music.PlayBoss();
         }
 
@@ -108,7 +99,6 @@ namespace NoRegRats
             healthBar.Hide();
             exitGrate.Open();
             cameraFollow.Unlock();
-            goalText.Show(escapeGoal);
         }
     }
 }

@@ -3119,7 +3119,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoRegRats.Music
   levelTrack: {fileID: 8300000, guid: 6a3dabfbdffec054a985913f62457783, type: 3}
-  bossTrack: {fileID: 8300000, guid: df452fa1ea8615f4485c345a590a3875, type: 3}
+  bossTrack: {fileID: 8300000, guid: 02794011c1003754894a59e3b5c8b0ef, type: 3}
   menuTrack: {fileID: 8300000, guid: c4bfc380de6b1c74ea770a0bde20b650, type: 3}
   volume: 0.5
   fadeTime: 0.6

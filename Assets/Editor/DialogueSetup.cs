@@ -10,7 +10,8 @@ namespace NoRegRats
     /// HUD's Speech object in place of the old plain one, the punctuation in the drawn alphabet, and
     /// Level1's two conversations: Jeremy's cheese rant a few steps into the street, looking at the
     /// rat on the power box (a tall trigger, so it fires on the ground or in the air) and the Rat King's
-    /// conversation before the boss fight. Adds a conversation only if it isn't there yet. Also
+    /// conversation before the boss fight. Adds a conversation if it isn't there yet, and puts the
+    /// current lines into both. Also
     /// removes the old SUBWAY joke sign at the start (hidden behind the start wall) and its line.
     /// Safe to run again.
     /// </summary>
@@ -26,29 +27,32 @@ namespace NoRegRats
         const string Hero = "JEREMY";
         const string King = "RAT KING";
 
-        // Jeremy's rant, split where it changes between shouting and talking.
+        // Jeremy's rant, one bubble per line as written.
         static readonly (string speaker, string text, bool shout)[] RantLines =
         {
-            (Hero, "THAT ARMENIAN KID IS EATING MY CHEESE,", true),
-            (Hero, "oh wait… they are more into kebabs.", false),
-            (Hero, "THAT RAT IS EATING MY CHEESE. MY…CHEESE…", true),
-            (Hero, "I’M DONE WITH THIS FILTHY RATS STEALING EVERYTHING. IT’S TIME FOR THEM TO PAY", true),
+            (Hero, "THAT HAIRY ARMENIAN KID IS EATING MY CHEESE", true),
+            (Hero, "oh wait…", false),
+            (Hero, "They are more into kebabs", false),
+            (Hero, "THAT RAT IS EATING MY CHEESE", true),
+            (Hero, "MY…", true),
+            (Hero, "...CHEESE…", true),
+            (Hero, "I'M DONE WITH THIS FILTHY RATS STEALING EVERYTHING. IT'S TIME FOR THEM TO PAY", true),
         };
 
-        // As written; the King's first line is split into three bubbles at its sentences.
+        // As written; the fight starts after Jeremy's last line.
         static readonly (string speaker, string text, bool shout)[] KingLines =
         {
             (King, "How many times do I have to tell them, do not let the pizza couriers into my space.", false),
-            (King, "Uhhhhh whatever. Leave the pizza and go away kid.", false),
-            (King, "I hope you weren’t hoping for payment.", false),
+            (King, "Uhhhhh whatever. Amateurs", false),
             (Hero, "ARE YOU THE ONE STEALING MY CHEESE?", true),
             (King, "...Huh?", false),
             (Hero, "My… cheese…?", false),
             (King, "Cheese…?", false),
-            (Hero, "Yeah, like a yellow thing with holes in it. You’re a rat dude, isn't that like a delicacy for your kind?", false),
-            (King, "Get out of here before I turn you into one, I don’t have time for this", false),
+            (Hero, "Yeah, like a yellow thing with holes in it. You're a rat dude, isn't that like a delicacy for your kind?", false),
+            (King, "NOT ALL RATS EAT CHEESE YOU RACIST PIECE OF CRAP", true),
+            (King, "IN FACT I...", true),
+            (King, "Nevermind, just get out of here kid before I smack you in the face", false),
             (Hero, "NUH UH, I WILL MAKE YOU PAY FOR THIS", true),
-            (King, "Bring it on kid", false),
         };
 
         [MenuItem("Tools/NoRegRats/Set Up Dialogue")]
@@ -112,8 +116,12 @@ namespace NoRegRats
         static void AddRant(SpeechBubble speech, Transform hero, float heroAbove)
         {
             Transform street = GameObject.Find("Level").transform.Find("Subway");
-            if (street.Find("Cheese Rant") != null)
+            Transform existing = street.Find("Cheese Rant");
+            if (existing != null)
+            {
+                SetLines(existing.GetComponent<Conversation>(), RantLines);
                 return;
+            }
             RatEnemy rat = Object.FindObjectsByType<RatEnemy>(FindObjectsInactive.Include)
                 .OrderBy(r => Vector2.Distance(r.transform.position, PowerBoxRat)).First();
 
@@ -138,8 +146,12 @@ namespace NoRegRats
         {
             var arena = Object.FindAnyObjectByType<BossArena>();
             var arenaSo = new SerializedObject(arena);
-            if (arenaSo.FindProperty("intro").objectReferenceValue != null)
+            var intro = (Conversation)arenaSo.FindProperty("intro").objectReferenceValue;
+            if (intro != null)
+            {
+                SetLines(intro, KingLines);
                 return;
+            }
             var king = (RatKing)arenaSo.FindProperty("king").objectReferenceValue;
 
             var go = new GameObject("Rat King Conversation");
@@ -167,7 +179,15 @@ namespace NoRegRats
                 s.FindPropertyRelative("above").floatValue = speakers[i].above;
                 s.FindPropertyRelative("side").intValue = speakers[i].side;
             }
-            list = so.FindProperty("lines");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SetLines(conversation, lines);
+        }
+
+        // Writes the lines into a conversation (replacing what it had).
+        static void SetLines(Conversation conversation, (string speaker, string text, bool shout)[] lines)
+        {
+            var so = new SerializedObject(conversation);
+            SerializedProperty list = so.FindProperty("lines");
             list.arraySize = lines.Length;
             for (int i = 0; i < lines.Length; i++)
             {

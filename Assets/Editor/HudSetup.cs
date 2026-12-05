@@ -9,10 +9,10 @@ using UnityEngine.UI;
 namespace NoRegRats
 {
     /// <summary>
-    /// Builds Level1's UI into its HUD canvas: hearts (top left), goal text (top centre), the
+    /// Builds Level1's UI into its HUD canvas: hearts (top left), the
     /// boss bar moved to the bottom, a speech bubble, the full-screen lives count, the pause button, the
-    /// controls hint and the menus (built by MenuSetup); plus an EventSystem for the buttons, a
-    /// goal trigger where the sewers start. Only adds what isn't there yet. All text uses the first font found in
+    /// controls hint and the menus (built by MenuSetup); plus an EventSystem for the buttons.
+    /// Only adds what isn't there yet. All text uses the first font found in
     /// Assets/Art/Fonts/ (drop the hand-drawn font there), or Unity's built-in one.
     /// </summary>
     public static class HudSetup
@@ -45,7 +45,6 @@ namespace NoRegRats
             var playerHealth = player.GetComponent<Health>();
 
             BuildHearts(hud, playerHealth, heartFull, heartEmpty);
-            GoalText goal = BuildGoal(hud);
             BuildSpeechBubble(hud);
             MenuSetup.Build(hud, playerHealth);
             MenuSetup.HeartsOnly(hud);
@@ -53,12 +52,6 @@ namespace NoRegRats
             MenuSetup.BuildPauseButton(hud);
             MenuSetup.BuildKeyControls(hud);
             BuildEventSystem();
-            BuildLevelTriggers(goal);
-
-            var arena = Object.FindAnyObjectByType<BossArena>();
-            var serialized = new SerializedObject(arena);
-            serialized.FindProperty("goalText").objectReferenceValue = goal;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -67,7 +60,7 @@ namespace NoRegRats
 
         // --- HUD pieces ---
 
-        // The boss bar sits at the bottom (the goal has the top), over the dark floor or the paper,
+        // The boss bar sits at the bottom (the top is kept clear), over the dark floor or the paper,
         // so its label is light with a dark outline and its back gets a light border.
         static void StyleBossBar(RectTransform bossBar)
         {
@@ -116,19 +109,6 @@ namespace NoRegRats
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static GoalText BuildGoal(Transform hud)
-        {
-            Text label = Label("Goal", hud, "Goal: Get to the sewers", 44, Ink, TextAnchor.MiddleCenter);
-            label.fontStyle = FontStyle.Bold;
-            Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1100f, 70f), new Vector2(0.5f, 1f));
-            var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = Paper;
-            outline.effectDistance = new Vector2(2f, -2f);
-            var goal = label.gameObject.AddComponent<GoalText>();
-            SetObject(goal, "label", label);
-            return goal;
-        }
-
         // The drawn speech bubble (it builds its pieces when the game starts), at the canvas centre.
         static SpeechBubble BuildSpeechBubble(Transform hud)
         {
@@ -152,18 +132,6 @@ namespace NoRegRats
             module.move = InputActionReference.Create(actions.FindAction("UI/Navigate"));
             module.submit = InputActionReference.Create(actions.FindAction("UI/Submit"));
             module.cancel = InputActionReference.Create(actions.FindAction("UI/Cancel"));
-        }
-
-        static void BuildLevelTriggers(GoalText goal)
-        {
-            var sewersGoal = new GameObject("Sewers Goal");
-            sewersGoal.transform.SetParent(GameObject.Find("Level/Sewers").transform, false);
-            sewersGoal.transform.position = new Vector3(61f, -18f, 0f);
-            var goalArea = sewersGoal.AddComponent<BoxCollider2D>();
-            goalArea.isTrigger = true;
-            goalArea.size = new Vector2(12f, 4f);
-            var goalTrigger = sewersGoal.AddComponent<GoalTrigger>();
-            SetObject(goalTrigger, "goalText", goal);
         }
 
         // --- UI helpers ---

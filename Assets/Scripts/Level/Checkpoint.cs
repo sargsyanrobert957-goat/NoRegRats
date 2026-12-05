@@ -20,8 +20,6 @@ namespace NoRegRats
         [SerializeField] SpriteRenderer tick;
         [Tooltip("Enemies closer than this to the checkpoint are removed when the hero respawns here.")]
         [SerializeField] float safeRadius = 8f;
-        [Tooltip("Goal shown when the hero respawns here (empty: leave the goal as it is).")]
-        [SerializeField] string respawnGoal;
         [Tooltip("Seconds the tick takes to pop in.")]
         [SerializeField] float popTime = 0.3f;
         [Tooltip("How far right of the sign the hero respawns, so the sign isn't hidden behind them.")]
@@ -66,12 +64,6 @@ namespace NoRegRats
                     rat.gameObject.SetActive(false);
 
             CameraFollow2D.SnapActive();
-            if (!string.IsNullOrEmpty(respawnGoal) && !GameSession.HasHeart)
-            {
-                var goal = FindAnyObjectByType<GoalText>();
-                if (goal != null)
-                    goal.Show(respawnGoal);
-            }
         }
 
         void OnTriggerEnter2D(Collider2D other)
