@@ -652,7 +652,9 @@ a tilt). The Checkpoint sound is the Heart's chime for now. For the Rat King: a 
   top (`PauseStats`, `Pause Menu/Stats`, added by `MenuSetup`): the artist's ATK, HP and ITEMS
   labels (`Assets/Art/UI/Menus/Stats/`) with the punch damage (2 with the knuckles), hearts now /
   most, and the items carried (knuckles, skateboard, cheese "xN", or NONE) in the drawn capitals,
-  on paper inside the drawn box frame. The music holds while paused
+  on paper inside the drawn box frame. The two windows are drawn a little smaller and lower and
+  the strip sits 24 from the top (`MenuSetup.FitPauseLayout`), so the strip clears the controls
+  window on wide screens up to 21:9 (a wider screen makes the HUD shorter). The music holds while paused
   and carries on from the same spot on Continue (`Music.SetPaused`). You Won (`WinScreen`): time, deaths and hearts left written next to
   the drawn labels, Play Again, Quit (to the title). You Lost (`LoseScreen`, after the last life):
   Restart, Quit (to the title).

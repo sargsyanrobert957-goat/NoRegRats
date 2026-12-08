@@ -35,6 +35,13 @@ namespace NoRegRats
         const float WindowScale = 0.6f;
         const float PauseWindowScale = 0.55f;
         const float PauseWindowGap = 40f;
+        // The pause screen's two windows are drawn smaller by this and lowered by PauseWindowDrop, and
+        // its stats strip starts PauseStatsTop from the top, so the windows clear the strip on wide
+        // screens too (up to 21:9; the HUD matches width and height halfway, so a wider screen is a
+        // shorter canvas, and the centred windows rise toward the strip, which keeps to the top).
+        const float PauseWindowFit = 0.945f;
+        const float PauseWindowDrop = 75f;
+        const float PauseStatsTop = 24f;
 
         // The controls window, in pixels on the window drawing: one row per control, read like a
         // settings list: the drawn word on the left from WordLeft (cut from the artist's controls
@@ -108,6 +115,7 @@ namespace NoRegRats
             RemoveControlsHint(hud);
             BuildKeyControls(hud);
             AddPauseStats(hud);
+            FitPauseLayout(hud);
             RemoveAnalyticsLink(hud);
             AddClickSound();
 
@@ -264,6 +272,29 @@ namespace NoRegRats
                 edge.effectColor = new Color(0.96f, 0.95f, 0.9f, 0.9f);
                 edge.effectDistance = new Vector2(3f, -3f);
             }
+        }
+
+        /// <summary>
+        /// Sizes and places the pause screen's windows and stats strip (see PauseWindowFit), so the
+        /// strip never covers the controls window's top row.
+        /// </summary>
+        internal static void FitPauseLayout(Transform hud)
+        {
+            Transform pause = hud.Find("Pause Menu");
+            if (pause == null)
+                return;
+            float halfStep = (Window.x * PauseWindowScale * PauseWindowFit + PauseWindowGap) * 0.5f;
+            foreach ((string name, float side) in new[] { ("Window", -1f), ("Controls", 1f) })
+            {
+                var window = (RectTransform)pause.Find(name);
+                if (window == null)
+                    continue;
+                window.localScale = Vector3.one * PauseWindowFit;
+                window.anchoredPosition = new Vector2(side * halfStep, -PauseWindowDrop);
+            }
+            var stats = (RectTransform)pause.Find("Stats");
+            if (stats != null)
+                stats.anchoredPosition = new Vector2(stats.anchoredPosition.x, -PauseStatsTop);
         }
 
         /// <summary>
