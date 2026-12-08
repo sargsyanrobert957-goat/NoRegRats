@@ -19,6 +19,6 @@ Also note (the person running the booth fills this in):
 - Reached: street / station / sewers / Rat King / won
 - Roughly how long they played: ______ minutes
 
-The game's own logs (title screen > "Playtest data") give exact deaths, times and how far each run
+The game's own logs (in %USERPROFILE%\AppData\LocalLow\Rob\NoRegRats\Analytics) give exact deaths, times and how far each run
 got; `Analytics/MakeReport.ps1` turns them into a report with graphs. Put the survey answers next
 to that report in the analytics document.

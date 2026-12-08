@@ -5,7 +5,7 @@ For the final-project playtest (criterion 2): someone who has **never played** N
 
 **Before:** say only "Play as you normally would; we can't help, but please think out loud."
 Don't explain the controls, the items or the boss. Delete nothing; the game logs the run by itself
-(title screen > "Playtest data").
+(in %USERPROFILE%\AppData\LocalLow\Rob\NoRegRats\Analytics).
 
 | | |
 |---|---|

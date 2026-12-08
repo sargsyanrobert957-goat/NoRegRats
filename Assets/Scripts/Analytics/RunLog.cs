@@ -206,13 +206,6 @@ namespace NoRegRats
             run = null;
         }
 
-        /// <summary>Opens the folder with the files (the title's Playtest Data link).</summary>
-        public static void OpenFolder()
-        {
-            Directory.CreateDirectory(Folder);
-            Application.OpenURL("file:///" + Folder.Replace('\\', '/'));
-        }
-
         static void Note(List<Moment> list, string name)
         {
             if (list == null)

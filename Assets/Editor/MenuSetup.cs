@@ -108,7 +108,7 @@ namespace NoRegRats
             RemoveControlsHint(hud);
             BuildKeyControls(hud);
             AddPauseStats(hud);
-            AddAnalyticsLink(hud);
+            RemoveAnalyticsLink(hud);
             AddClickSound();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -340,23 +340,14 @@ namespace NoRegRats
         }
 
         /// <summary>
-        /// The small "Playtest data" link in the title screen's bottom-left corner
-        /// (AnalyticsFolderLink: opens the folder with the run logs). Only added if it isn't there yet.
+        /// Removes the title's old "Playtest data" link (it opened the run logs' folder for the
+        /// showcase; the logs are still written, see RunLog).
         /// </summary>
-        internal static void AddAnalyticsLink(Transform hud)
+        internal static void RemoveAnalyticsLink(Transform hud)
         {
-            Transform title = hud.Find("Title Menu");
-            if (title == null || title.Find("Playtest Data") != null)
-                return;
-            font = FindFont();
-            Text link = Label("Playtest Data", title, "Playtest data", 26, new Color(0.25f, 0.25f, 0.25f, 0.8f), TextAnchor.LowerLeft);
-            Place(link.rectTransform, Vector2.zero, new Vector2(24f, 18f), new Vector2(260f, 40f), Vector2.zero);
-            link.raycastTarget = true;
-            link.gameObject.AddComponent<AnalyticsFolderLink>();
-            // Under the Controls screen, which covers the title when open.
-            Transform controls = title.Find("Controls Screen");
-            if (controls != null)
-                link.transform.SetSiblingIndex(controls.GetSiblingIndex());
+            Transform link = hud.Find("Title Menu/Playtest Data");
+            if (link != null)
+                Object.DestroyImmediate(link.gameObject);
         }
 
         /// <summary>A drawn pause button in the top-right corner, opening the pause menu during play.</summary>

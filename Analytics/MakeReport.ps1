@@ -3,8 +3,8 @@
   Turns NoRegRats run logs (run_*.json, written by the game's RunLog) into one HTML report with graphs.
 
 .DESCRIPTION
-  Collect the "Analytics" folders from every machine the game was played on (the title screen's
-  "Playtest data" link opens it; on Windows it is %USERPROFILE%\AppData\LocalLow\Rob\NoRegRats\Analytics)
+  Collect the "Analytics" folders from every machine the game was played on (on Windows it is
+  %USERPROFILE%\AppData\LocalLow\Rob\NoRegRats\Analytics)
   into one folder, then run this script on it. It writes NoRegRats_Analytics_Report.html in that
   folder: outcomes, run times, deaths by part of the level and by cause, time spent in each part,
   how far players got, items taken and the Rat King fight. Open it in any browser.
