@@ -21,6 +21,8 @@ namespace NoRegRats
         [Tooltip("Where the camera is held during the fight.")]
         [SerializeField] Transform cameraSpot;
         [SerializeField] BossHealthBar healthBar;
+        [Tooltip("Painted \"EXIT\" and arrow by the exit; switched on when the exit grate opens.")]
+        [SerializeField] GameObject exitHint;
 
         [Header("Rat King's Conversation")]
         [Tooltip("Played before the fight the first time in a run; after a death the fight starts straight away.")]
@@ -35,7 +37,7 @@ namespace NoRegRats
             if (GameSession.HasHeart)
             {
                 started = true;
-                exitGrate.Open();
+                OpenExit();
             }
         }
 
@@ -97,8 +99,15 @@ namespace NoRegRats
         void OnKingDefeated()
         {
             healthBar.Hide();
-            exitGrate.Open();
+            OpenExit();
             cameraFollow.Unlock();
+        }
+
+        void OpenExit()
+        {
+            exitGrate.Open();
+            if (exitHint != null)
+                exitHint.SetActive(true);
         }
     }
 }
